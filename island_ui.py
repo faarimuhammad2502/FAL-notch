@@ -252,12 +252,12 @@ class ClipboardSnippetItem(QFrame):
         btn_del.setFixedSize(18, 18)
         btn_del.setStyleSheet("""
             QPushButton {
-                background: rgba(239, 68, 68, 0.15);
-                color: #f87171;
+                background: rgba(222, 55, 48, 0.12);
+                color: #DE3730;
                 border-radius: 4px;
                 font-size: 9px;
                 font-weight: 700;
-                border: 1px solid rgba(239, 68, 68, 0.3);
+                border: 1px solid rgba(222, 55, 48, 0.25);
             }
             QPushButton:hover {
                 background: rgba(239, 68, 68, 0.35);
@@ -478,7 +478,7 @@ class DraggableFileItem(QFrame):
             }
             QFrame:hover {
                 background: #1A1C20;
-                border: 1px solid #3b82f6;
+                border: 1px solid #22C55E;
             }
         """)
         
@@ -546,7 +546,7 @@ class DraggableFileItem(QFrame):
         btn_del.setStyleSheet("""
             QPushButton {
                 background: transparent;
-                color: #ef4444;
+                color: #DE3730;
                 border: none;
                 font-size: 10px;
                 font-weight: bold;
@@ -1117,7 +1117,7 @@ class TaskItemWidget(QFrame):
                 font-weight: bold;
             }
             QPushButton:hover {
-                color: #f87171;
+                color: #DE3730;
             }
         """)
         if on_delete:
@@ -1282,7 +1282,7 @@ class FALIslandWindow(QWidget):
         """Memunculkan notifikasi waktu sholat tiba di notch."""
         self.show_banner(
             banner_type="icon",
-            icon="🕌",
+            icon="•",
             message=f"Waktu {prayer_name} ({city})",
             duration_sec=8.0
         )
@@ -1296,7 +1296,7 @@ class FALIslandWindow(QWidget):
                 lbl_time.setText(self.prayer_manager.schedule.get(p_name, "--:--"))
                 card = self.prayer_cards.get(p_name)
                 is_next = (p_name == next_name)
-                lbl_name.setText(p_name + (" ★" if is_next else ""))
+                lbl_name.setText(p_name)
                 if is_next:
                     if card:
                         card.setStyleSheet("""
@@ -1598,7 +1598,7 @@ class FALIslandWindow(QWidget):
         self.banner_icon_stack.setFixedSize(34, 20)
 
         self.caps_icon_widget = CapsLockIconWidget(self.banner_widget)
-        self.lbl_banner_icon = QLabel("🔔", self.banner_widget)
+        self.lbl_banner_icon = QLabel("•", self.banner_widget)
         self.lbl_banner_icon.setStyleSheet("color: #ffffff; font-size: 14px; background: transparent;")
         self.lbl_banner_icon.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
@@ -1610,8 +1610,9 @@ class FALIslandWindow(QWidget):
         self.banner_pill_frame.setFixedHeight(22)
         self.banner_pill_frame.setStyleSheet("""
             QFrame {
-                background-color: #171f33;
-                border: 1px solid #333a4c;
+                background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #1A1E26, stop:1 #111318);
+                border-top: 1px solid #2A2E39;
+                border-bottom: 1px solid #060709;
                 border-radius: 11px;
             }
         """)
@@ -1730,15 +1731,15 @@ class FALIslandWindow(QWidget):
         self.btn_focus.setStyleSheet("""
             QPushButton {
                 background: rgba(251, 191, 36, 0.18);
-                color: #fbbf24;
+                color: #F4F5F7;
                 border-radius: 9px;
                 padding: 4px 10px;
                 font-size: 11px;
                 font-weight: 700;
-                border: 1px solid rgba(251, 191, 36, 0.35);
+                border: 1px solid #232732;
             }
             QPushButton:hover {
-                background: rgba(251, 191, 36, 0.35);
+                background: #232732;
             }
         """)
         self.btn_focus.setToolTip("Mulai / Pause Timer")
@@ -1781,7 +1782,7 @@ class FALIslandWindow(QWidget):
         tools_row.setSpacing(6)
         tools_row.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
-        self.btn_snip = QPushButton("📸 Snip", self)
+        self.btn_snip = QPushButton("Snip", self)
         self.btn_mute = QPushButton("🔇 Mute", self)
         self.btn_lock = QPushButton("🔒 Kunci PC", self)
         self.btn_eyes = QPushButton("Mata FAL", self)
@@ -1799,9 +1800,9 @@ class FALIslandWindow(QWidget):
                     border: 1px solid rgba(255, 255, 255, 0.1);
                 }
                 QPushButton:hover {
-                    background: rgba(168, 85, 247, 0.25);
-                    color: #c084fc;
-                    border: 1px solid #c084fc;
+                    background: #1A241E;
+                    color: #22C55E;
+                    border: 1px solid #22C55E;
                 }
             """)
 
@@ -1839,16 +1840,16 @@ class FALIslandWindow(QWidget):
         btn_clear_shelf.setFixedHeight(20)
         btn_clear_shelf.setStyleSheet("""
             QPushButton {
-                background: rgba(239, 68, 68, 0.15);
-                color: #f87171;
+                background: rgba(222, 55, 48, 0.12);
+                color: #DE3730;
                 border-radius: 5px;
                 padding: 1px 6px;
                 font-size: 9px;
                 font-weight: 600;
-                border: 1px solid rgba(239, 68, 68, 0.3);
+                border: 1px solid rgba(222, 55, 48, 0.25);
             }
             QPushButton:hover {
-                background: rgba(239, 68, 68, 0.3);
+                background: rgba(222, 55, 48, 0.25);
             }
         """)
         btn_clear_shelf.clicked.connect(self._clear_shelf)
@@ -1866,7 +1867,7 @@ class FALIslandWindow(QWidget):
         self.shelf_scroll.setStyleSheet("""
             QScrollArea {
                 background: transparent;
-                border: 1px dashed rgba(167, 139, 250, 0.25);
+                border: 1px dashed #242730;
                 border-radius: 6px;
             }
             QScrollBar:vertical {
@@ -1874,7 +1875,7 @@ class FALIslandWindow(QWidget):
                 background: transparent;
             }
             QScrollBar::handle:vertical {
-                background: #3b82f6;
+                background: #22C55E;
                 border-radius: 2px;
             }
         """)
@@ -1907,17 +1908,17 @@ class FALIslandWindow(QWidget):
         btn_j_eyes.setStyleSheet("""
             QPushButton {
                 background: #14161A;
-                color: #c084fc;
+                color: #22C55E;
                 border-radius: 6px;
                 padding: 2px 10px;
                 font-size: 10px;
                 font-weight: 700;
-                border: 1px solid #7c3aed;
+                border: 1px solid #242730;
             }
             QPushButton:hover {
                 background: #1e1145;
                 color: #e9d5ff;
-                border: 1px solid #a855f7;
+                border: 1px solid #22C55E;
             }
         """)
         btn_j_eyes.clicked.connect(lambda: (self.trigger_eye_awakening(35), self._morph_to('IDLE')))
@@ -1954,18 +1955,24 @@ class FALIslandWindow(QWidget):
             if is_next:
                 card.setStyleSheet("""
                     QFrame {
-                        background: #14161A;
-                        border-radius: 6px;
-                        border: 1.2px solid #22C55E;
+                        background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #1F242D, stop:1 #12151B);
+                        border-radius: 8px;
+                        border-top: 1px solid #353B49;
+                        border-left: 1px solid #22C55E;
+                        border-right: 1px solid #242832;
+                        border-bottom: 2px solid #050608;
                         padding: 2px 4px;
                     }
                 """)
             else:
                 card.setStyleSheet("""
                     QFrame {
-                        background: #0B0C0E;
-                        border-radius: 6px;
-                        border: 1px solid #14161A;
+                        background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #12141A, stop:1 #0A0B0E);
+                        border-radius: 8px;
+                        border-top: 1px solid #1C2028;
+                        border-left: 1px solid #161920;
+                        border-right: 1px solid #161920;
+                        border-bottom: 2px solid #040507;
                         padding: 2px 4px;
                     }
                 """)
@@ -1973,7 +1980,7 @@ class FALIslandWindow(QWidget):
             c_lay.setContentsMargins(2, 2, 2, 2)
             c_lay.setSpacing(1)
             
-            lbl_name = QLabel(p_name + (" ★" if is_next else ""), card)
+            lbl_name = QLabel(p_name, card)
             lbl_name.setStyleSheet("color: #F4F5F7; font-size: 9px; font-weight: 700;" if is_next else "color: #64748b; font-size: 9px; font-weight: 600;")
             lbl_name.setAlignment(Qt.AlignmentFlag.AlignCenter)
             
@@ -1992,7 +1999,7 @@ class FALIslandWindow(QWidget):
         loc_row.setSpacing(8)
         loc_row.setAlignment(Qt.AlignmentFlag.AlignCenter)
         
-        btn_refresh_loc = QPushButton("🔄 Refresh lokasi", self)
+        btn_refresh_loc = QPushButton("Refresh", self)
         btn_refresh_loc.setStyleSheet("""
             QPushButton {
                 background: #14161A;
@@ -2167,18 +2174,21 @@ class FALIslandWindow(QWidget):
             else:
                 btn.setStyleSheet("""
                     QPushButton {
-                        background: #07090E;
-                        color: #8392A7;
-                        border-radius: 5px;
-                        border: 1px solid #131926;
+                        background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #12141A, stop:1 #0B0D11);
+                        color: #8B919E;
+                        border-radius: 6px;
+                        border-top: 1px solid #1E222B;
+                        border-left: 1px solid #171A21;
+                        border-right: 1px solid #171A21;
+                        border-bottom: 2px solid #050608;
                         font-size: 9.5px;
                         font-weight: 500;
-                        padding: 1px 6px;
+                        padding: 1px 8px;
                     }
                     QPushButton:hover {
-                        background: #0F1420;
-                        color: #F1F5F9;
-                        border: 1px solid #1E293B;
+                        background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #1B1F28, stop:1 #12151C);
+                        color: #F4F5F7;
+                        border-top: 1px solid #2E3442;
                     }
                 """)
 
@@ -2269,7 +2279,7 @@ class FALIslandWindow(QWidget):
 
     def _quick_screenshot(self):
         try:
-            self.show_banner(banner_type="icon", icon="📸", message="Snipping Tool Aktif", duration_sec=2.2)
+            self.show_banner(banner_type="icon", icon="•", message="Snipping Tool Aktif", duration_sec=2.2)
             import subprocess
             subprocess.Popen(["explorer.exe", "ms-screenclip:"])
         except Exception:
@@ -2322,7 +2332,7 @@ class FALIslandWindow(QWidget):
     def _send_jarvis_text_command(self, text: str):
         try:
             send_to_jarvis({"command": "text_command", "prompt": text})
-            self.show_banner(banner_type="icon", icon="🤖", message=f"JARVIS: {text[:22]}", duration_sec=3.0)
+            self.show_banner(banner_type="icon", icon="•", message=f"JARVIS: {text[:22]}", duration_sec=3.0)
         except Exception:
             pass
 
@@ -2412,7 +2422,7 @@ class FALIslandWindow(QWidget):
             self.banner_widget.setVisible(True)
 
             self.banner_icon_stack.setCurrentIndex(1)
-            self.lbl_banner_icon.setText("🎵")
+            self.lbl_banner_icon.setText("♪")
 
             fm = self.lbl_banner_text.fontMetrics()
             song_title = self.current_media.title or "Playing Music..."
@@ -2469,7 +2479,7 @@ class FALIslandWindow(QWidget):
             msg = payload.get("message", "")
             duration = payload.get("duration", 3.5)
             full_msg = f"{title}: {msg}" if title else msg
-            self.show_banner(banner_type="icon", icon="🔔", message=full_msg, duration_sec=duration)
+            self.show_banner(banner_type="icon", icon="•", message=full_msg, duration_sec=duration)
 
         elif action == "jarvis_state":
             state = payload.get("state", "STANDBY")
@@ -2487,7 +2497,7 @@ class FALIslandWindow(QWidget):
                         msg = f"JARVIS: {subtext}"
                 else:
                     msg = "JARVIS: Speaking..."
-                self.show_banner(banner_type="icon", icon="🤖", message=msg, duration_sec=3.5)
+                self.show_banner(banner_type="icon", icon="•", message=msg, duration_sec=3.5)
             elif state == "STANDBY":
                 self._on_auto_collapse()
             self.update()
@@ -2534,7 +2544,7 @@ class FALIslandWindow(QWidget):
         self._refresh_shelf_ui()
         HapticSoundService.get_instance().play('drop')
         event.acceptProposedAction()
-        self.show_banner(banner_type="icon", icon="📁", message=f"{len(self.dropped_files)} File di Shelf", duration_sec=3.0)
+        self.show_banner(banner_type="icon", icon="•", message=f"{len(self.dropped_files)} File di Shelf", duration_sec=3.0)
 
     def closeEvent(self, event):
         self.media_watcher.stop()
@@ -2733,7 +2743,7 @@ class FALIslandWindow(QWidget):
             }
             QPushButton:hover {
                 color: #F4F5F7;
-                border: 1px solid #3b82f6;
+                border: 1px solid #22C55E;
             }
         """)
         btn_back.clicked.connect(self._toggle_settings_view)
@@ -2779,7 +2789,7 @@ class FALIslandWindow(QWidget):
 
         # 2. Baris Siklus Mata Naruto Dōjutsu
         row_eyes = self._create_setting_card(
-            icon="👁️",
+            icon="•",
             title="Siklus Dōjutsu",
             desc="Interval bangun mata Sharingan & Rinnegan",
             control_widget=self._create_eye_cycle_controls()
@@ -2918,13 +2928,13 @@ class FALIslandWindow(QWidget):
                 if v == curr_val:
                     b.setStyleSheet("""
                         QPushButton {
-                            background: rgba(168, 85, 247, 0.25);
-                            color: #c084fc;
+                            background: #1A241E;
+                            color: #22C55E;
                             border-radius: 4px;
                             padding: 1px 5px;
                             font-size: 8.5px;
                             font-weight: 700;
-                            border: 1px solid #c084fc;
+                            border: 1px solid #22C55E;
                         }
                     """)
                 else:
@@ -3166,21 +3176,21 @@ class FALIslandWindow(QWidget):
         update_startup_ui()
         lay.addWidget(btn_startup)
 
-        btn_restart = QPushButton("🔄 Muat Ulang", container)
+        btn_restart = QPushButton("Muat Ulang", container)
         btn_restart.setFixedHeight(18)
         btn_restart.setCursor(Qt.CursorShape.PointingHandCursor)
         btn_restart.setStyleSheet("""
             QPushButton {
-                background: rgba(251, 191, 36, 0.15);
-                color: #fbbf24;
+                background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #1D212A, stop:1 #12151B);
+                color: #F4F5F7;
                 border-radius: 4px;
                 padding: 1px 5px;
                 font-size: 8px;
                 font-weight: 700;
-                border: 1px solid rgba(251, 191, 36, 0.35);
+                border: 1px solid #232732;
             }
             QPushButton:hover {
-                background: rgba(251, 191, 36, 0.3);
+                background: #2E3442;
             }
         """)
         btn_restart.clicked.connect(self._restart_fal)
@@ -3191,8 +3201,8 @@ class FALIslandWindow(QWidget):
         btn_quit.setCursor(Qt.CursorShape.PointingHandCursor)
         btn_quit.setStyleSheet("""
             QPushButton {
-                background: rgba(239, 68, 68, 0.15);
-                color: #f87171;
+                background: rgba(222, 55, 48, 0.12);
+                color: #DE3730;
                 border-radius: 4px;
                 padding: 1px 5px;
                 font-size: 8px;
@@ -3200,7 +3210,7 @@ class FALIslandWindow(QWidget):
                 border: 1px solid rgba(239, 68, 68, 0.35);
             }
             QPushButton:hover {
-                background: rgba(239, 68, 68, 0.3);
+                background: rgba(222, 55, 48, 0.25);
             }
         """)
         btn_quit.clicked.connect(lambda: QApplication.quit())
@@ -3210,7 +3220,7 @@ class FALIslandWindow(QWidget):
 
     def _restart_fal(self):
         HapticSoundService.get_instance().play('pop')
-        self.show_banner(banner_type="icon", icon="🔄", message="Memuat Ulang FAL...", duration_sec=1.2)
+        self.show_banner(banner_type="icon", icon="•", message="Memuat Ulang FAL...", duration_sec=1.2)
         QTimer.singleShot(1200, self._do_restart_process)
 
     def _do_restart_process(self):

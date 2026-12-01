@@ -13,7 +13,7 @@ import ctypes
 from ctypes import wintypes
 import threading
 from datetime import datetime, timedelta
-from PyQt6.QtCore import Qt, QTimer, QPropertyAnimation, QRect, QRectF, QEasingCurve, pyqtSignal, QPoint, QPointF, QUrl, QMimeData
+from PyQt6.QtCore import Qt, QTimer, QPropertyAnimation, QVariantAnimation, QRect, QRectF, QEasingCurve, pyqtSignal, QPoint, QPointF, QUrl, QMimeData
 from PyQt6.QtGui import QColor, QPainter, QPainterPath, QPen, QBrush, QFont, QRadialGradient, QLinearGradient, QDrag, QPixmap
 from PyQt6.QtWidgets import (
     QApplication, QWidget, QLabel, QHBoxLayout, QVBoxLayout,
@@ -1191,10 +1191,17 @@ class FALIslandWindow(QWidget):
 
         self.corner_radius = 20
 
-        # Animation Setup (macOS Spring Elastic Curve)
-        self.anim = QPropertyAnimation(self, b"geometry")
-        self.anim.setEasingCurve(QEasingCurve.Type.OutBack)
-        self.anim.setDuration(360)
+        # Animation Setup (Smooth Centered Downward Expansion — Zero Sideways Glitch)
+        self._anim_start_w = self.w_idle
+        self._anim_start_h = self.h_idle
+        self._anim_end_w = self.w_idle
+        self._anim_end_h = self.h_idle
+        self.anim = QVariantAnimation(self)
+        self.anim.setEasingCurve(QEasingCurve.Type.OutCubic)
+        self.anim.setDuration(180)
+        self.anim.setStartValue(0.0)
+        self.anim.setEndValue(1.0)
+        self.anim.valueChanged.connect(self._on_morph_tick)
 
         # Auto-Collapse Timer
         self.auto_collapse_timer = QTimer(self)
@@ -2328,34 +2335,32 @@ class FALIslandWindow(QWidget):
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
 
-        w = self.width()
-        h = self.height()
-        r = min(self.corner_radius, h // 2)
+        w = float(self.width())
+        h = float(self.height())
+        r = float(min(18 if self.current_state != "EXPANDED" else 22, h * 0.45))
 
-        # Stadium Pill Dynamic Island Shape (Persis Desain Figma)
+        # True MacBook Top-Bezel Notch Shape (Top edge flush flat at y=0, ONLY bottom corners rounded)
         path = QPainterPath()
-        path.addRoundedRect(0, 0, w, h, r, r)
+        path.moveTo(0.0, 0.0)
+        path.lineTo(w, 0.0)
+        path.lineTo(w, h - r)
+        path.quadTo(QPointF(w, h), QPointF(w - r, h))
+        path.lineTo(r, h)
+        path.quadTo(QPointF(0.0, h), QPointF(0.0, h - r))
+        path.closeSubpath()
 
-        # Stitch Matte Carbon Black (#0B0C0E) — Anti-Slop Surface
+        # Pure Pitch Black (#000000) with ZERO colored border
         painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(QColor("#0B0C0E"))
+        painter.setBrush(QColor(0, 0, 0, 255))
         painter.drawPath(path)
 
-        # Crisp 1px Hairline Border (#242730) or Precision Mint (#22C55E) for JARVIS
-        if self.jarvis_state in ["LISTENING", "SPEAKING"]:
-            border_pen = QPen(QColor("#22C55E"), 1.3)
-        elif hasattr(self, 'naruto_eyes') and self.naruto_eyes.is_active and hasattr(self, 'center_stack') and self.center_stack.currentIndex() == 1:
-            eye_grad = QLinearGradient(0, 0, w, 0)
-            eye_grad.setColorAt(0.0, QColor(239, 68, 68, 120))
-            eye_grad.setColorAt(0.5, QColor(36, 39, 48, 200))
-            eye_grad.setColorAt(1.0, QColor(168, 85, 247, 120))
-            border_pen = QPen(QBrush(eye_grad), 1.1)
-        else:
-            border_pen = QPen(QColor("#242730"), 1.1)
-
-        painter.setPen(border_pen)
-        painter.setBrush(Qt.BrushStyle.NoBrush)
-        painter.drawPath(path)
+    def _on_morph_tick(self, progress):
+        t = float(progress)
+        curr_w = int(self._anim_start_w + (self._anim_end_w - self._anim_start_w) * t)
+        curr_h = int(self._anim_start_h + (self._anim_end_h - self._anim_start_h) * t)
+        curr_x = (self.screen_width - curr_w) // 2
+        self.setGeometry(curr_x, 0, curr_w, curr_h)
+        self.update()
 
     def enterEvent(self, event):
         self.is_hovered = True
@@ -2432,13 +2437,18 @@ class FALIslandWindow(QWidget):
             self.center_clock.setText(datetime.now().strftime("%H:%M"))
             self._refresh_status_glance()
 
-        # Posisi nempel di bezel atas (y = 0)
-        target_x = (self.screen_width - w) // 2
-        target_rect = QRect(target_x, 0, w, h)
+        # Posisi nempel di bezel atas (y = 0), animasi simetris ke bawah tanpa glitch samping
+        self.setMinimumSize(0, 0)
+        self.expanded_container.setMinimumSize(0, 0)
+        self.pages_stack.setMinimumSize(0, 0)
 
         self.anim.stop()
-        self.anim.setStartValue(self.geometry())
-        self.anim.setEndValue(target_rect)
+        self._anim_start_w = max(self.w_idle, self.width())
+        self._anim_start_h = max(self.h_idle, self.height())
+        self._anim_end_w = w
+        self._anim_end_h = h
+        self.anim.setStartValue(0.0)
+        self.anim.setEndValue(1.0)
         self.anim.start()
         enforce_win32_topmost(self.winId())
         self.raise_()

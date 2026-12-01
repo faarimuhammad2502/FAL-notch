@@ -672,7 +672,7 @@ class JarvisTextInput(QFrame):
 
 
 class NarutoDojutsuWidget(QWidget):
-    """Animasi Mata Dōjutsu Sasuke V5 (Lipatan Kelopak + Bulu Mata Halus + EMS & Glossy Rinnegan)."""
+    """Animasi Mata Dōjutsu Sasuke V6 (Sleek Piercing Eyes, Terpusat Vertikal, EMS & Glossy Rinnegan)."""
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setFixedSize(100, 30)
@@ -711,9 +711,9 @@ class NarutoDojutsuWidget(QWidget):
             return
         self.seq_step = (self.seq_step + 1) % 6
         if self.seq_step == 1:
-            self.look_offset_x = -2.2
+            self.look_offset_x = -2.0
         elif self.seq_step == 2:
-            self.look_offset_x = 2.2
+            self.look_offset_x = 2.0
         elif self.seq_step == 3:
             self.look_offset_x = 0.0
         elif self.seq_step == 4:
@@ -734,27 +734,27 @@ class NarutoDojutsuWidget(QWidget):
         self.tomoe_angle = (self.tomoe_angle + 1.5) % 360
         self.update()
 
-    def _human_eye_path(self, cx: float, cy: float, is_left: bool, ef: float):
+    def _sleek_eye_path(self, cx: float, cy: float, is_left: bool, ef: float):
         w_half = 17.5
-        h_up = 10.5 * ef
-        h_dn = 8.2 * ef
+        h_up = 6.2 * ef
+        h_dn = 6.5 * ef
         if is_left:
-            p_out = QPointF(cx - w_half, cy - 1.8)
-            p_in = QPointF(cx + w_half - 1.0, cy + 2.4)
-            c_up1 = QPointF(cx - 5.0, cy - h_up)
-            c_up2 = QPointF(cx + 6.0, cy - h_up * 0.85)
-            c_dn = QPointF(cx + 1.0, cy + h_dn)
+            p_out = QPointF(cx - w_half, cy - 2.8)
+            p_in = QPointF(cx + w_half - 1.5, cy + 2.2)
+            c_up1 = QPointF(cx - 8.0, cy - h_up)
+            c_up2 = QPointF(cx + 6.0, cy - h_up * 0.45)
+            c_dn = QPointF(cx - 1.0, cy + h_dn)
             path = QPainterPath()
             path.moveTo(p_out)
             path.cubicTo(c_up1, c_up2, p_in)
             path.quadTo(c_dn, p_out)
             return path, p_out, p_in, c_up1, c_up2, c_dn
         else:
-            p_in = QPointF(cx - w_half + 1.0, cy + 2.4)
-            p_out = QPointF(cx + w_half, cy - 1.8)
-            c_up1 = QPointF(cx - 6.0, cy - h_up * 0.85)
-            c_up2 = QPointF(cx + 5.0, cy - h_up)
-            c_dn = QPointF(cx - 1.0, cy + h_dn)
+            p_in = QPointF(cx - w_half + 1.5, cy + 2.2)
+            p_out = QPointF(cx + w_half, cy - 2.8)
+            c_up1 = QPointF(cx - 6.0, cy - h_up * 0.45)
+            c_up2 = QPointF(cx + 8.0, cy - h_up)
+            c_dn = QPointF(cx + 1.0, cy + h_dn)
             path = QPainterPath()
             path.moveTo(p_in)
             path.cubicTo(c_up1, c_up2, p_out)
@@ -762,52 +762,52 @@ class NarutoDojutsuWidget(QWidget):
             return path, p_in, p_out, c_up1, c_up2, c_dn
 
     def _draw_socket_mist(self, painter: QPainter, cx: float, cy: float):
-        mist = QRadialGradient(cx, cy, 22.0)
-        mist.setColorAt(0.0, QColor(255, 255, 255, 34))
-        mist.setColorAt(0.6, QColor(180, 190, 210, 14))
+        mist = QRadialGradient(cx, cy, 21.0)
+        mist.setColorAt(0.0, QColor(255, 255, 255, 30))
+        mist.setColorAt(0.65, QColor(180, 190, 210, 10))
         mist.setColorAt(1.0, QColor(0, 0, 0, 0))
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(mist)
-        painter.drawEllipse(QPointF(cx, cy), 22.0, 14.0)
+        painter.drawEllipse(QPointF(cx, cy), 21.0, 12.0)
 
     def _draw_crease_and_lashes(self, painter: QPainter, cx: float, cy: float, is_left: bool, ef: float, p1, p2, cu1, cu2):
         crease = QPainterPath()
         if is_left:
-            crease.moveTo(p1.x() + 2.0, p1.y() - 3.0)
-            crease.cubicTo(cu1.x(), cu1.y() - 2.6, cu2.x(), cu2.y() - 2.6, p2.x() - 2.0, p2.y() - 3.5)
+            crease.moveTo(p1.x() + 1.0, p1.y() - 2.8)
+            crease.cubicTo(cu1.x(), cu1.y() - 2.2, cu2.x(), cu2.y() - 2.2, p2.x() - 2.0, p2.y() - 3.2)
         else:
-            crease.moveTo(p1.x() + 2.0, p1.y() - 3.5)
-            crease.cubicTo(cu1.x(), cu1.y() - 2.6, cu2.x(), cu2.y() - 2.6, p2.x() - 2.0, p2.y() - 3.0)
-        painter.setPen(QPen(QColor(150, 155, 168, 120), 0.75))
+            crease.moveTo(p1.x() + 2.0, p1.y() - 3.2)
+            crease.cubicTo(cu1.x(), cu1.y() - 2.2, cu2.x(), cu2.y() - 2.2, p2.x() - 1.0, p2.y() - 2.8)
+        painter.setPen(QPen(QColor(150, 155, 168, 110), 0.7))
         painter.setBrush(Qt.BrushStyle.NoBrush)
         painter.drawPath(crease)
 
-        painter.setPen(QPen(QColor(15, 15, 20, 200), 0.85))
+        painter.setPen(QPen(QColor(15, 15, 20, 210), 0.85))
         if is_left:
-            bx, by = cx - 10.0, cy + 5.2 * ef
-            painter.drawLine(QPointF(bx, by), QPointF(bx - 1.5, by + 2.2))
-            painter.drawLine(QPointF(bx + 3.0, by + 0.5), QPointF(bx + 2.0, by + 2.5))
+            bx, by = cx - 9.0, cy + 4.0 * ef
+            painter.drawLine(QPointF(bx, by), QPointF(bx - 1.5, by + 2.0))
+            painter.drawLine(QPointF(bx + 3.0, by + 0.5), QPointF(bx + 2.0, by + 2.2))
         else:
-            bx, by = cx + 10.0, cy + 5.2 * ef
-            painter.drawLine(QPointF(bx, by), QPointF(bx + 1.5, by + 2.2))
-            painter.drawLine(QPointF(bx - 3.0, by + 0.5), QPointF(bx - 2.0, by + 2.5))
+            bx, by = cx + 9.0, cy + 4.0 * ef
+            painter.drawLine(QPointF(bx, by), QPointF(bx + 1.5, by + 2.0))
+            painter.drawLine(QPointF(bx - 3.0, by + 0.5), QPointF(bx - 2.0, by + 2.2))
 
     def paintEvent(self, event):
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        cy = self.height() / 2.0 + 1.0
+        cy = self.height() / 2.0 - 0.5
         ef = max(0.05, min(1.0, self.eyelid_factor))
 
         # 1. MATA KIRI: SASUKE ETERNAL MANGEKYŌ SHARINGAN
         cx_l = 26.0
         self._draw_socket_mist(painter, cx_l, cy)
-        ep_l, p1_l, p2_l, cu1_l, cu2_l, cdn_l = self._human_eye_path(cx_l, cy, True, ef)
+        ep_l, p1_l, p2_l, cu1_l, cu2_l, cdn_l = self._sleek_eye_path(cx_l, cy, True, ef)
         painter.save()
         painter.setClipPath(ep_l)
 
-        sclera_grad = QLinearGradient(cx_l, cy - 10, cx_l, cy + 10)
+        sclera_grad = QLinearGradient(cx_l, cy - 8, cx_l, cy + 8)
         sclera_grad.setColorAt(0.0, QColor(195, 205, 220))
-        sclera_grad.setColorAt(0.32, QColor(248, 250, 255))
+        sclera_grad.setColorAt(0.35, QColor(248, 250, 255))
         sclera_grad.setColorAt(1.0, QColor(232, 238, 246))
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(sclera_grad)
@@ -815,10 +815,10 @@ class NarutoDojutsuWidget(QWidget):
 
         ix_l = cx_l + self.look_offset_x
         iy_l = cy + 0.2
-        r_iris = 7.6
+        r_iris = 6.6
 
         painter.setBrush(QColor(10, 6, 10))
-        painter.setPen(QPen(QColor(25, 5, 10), 0.7))
+        painter.setPen(QPen(QColor(25, 5, 10), 0.6))
         painter.drawEllipse(QPointF(ix_l, iy_l), r_iris, r_iris)
 
         for i in range(3):
@@ -831,18 +831,18 @@ class NarutoDojutsuWidget(QWidget):
             petal.moveTo(0, -pr)
             petal.quadTo(pw, 0, 0, pr)
             petal.quadTo(-pw, 0, 0, -pr)
-            painter.setPen(QPen(QColor(255, 42, 52), 1.25))
+            painter.setPen(QPen(QColor(255, 42, 52), 1.15))
             painter.setBrush(QColor(220, 18, 28, 220))
             painter.drawPath(petal)
             painter.restore()
 
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(QColor(10, 6, 10))
-        painter.drawEllipse(QPointF(ix_l, iy_l), 2.3, 2.3)
+        painter.drawEllipse(QPointF(ix_l, iy_l), 2.0, 2.0)
         painter.setBrush(QColor(255, 38, 48))
-        painter.drawEllipse(QPointF(ix_l, iy_l), 1.3, 1.3)
+        painter.drawEllipse(QPointF(ix_l, iy_l), 1.1, 1.1)
 
-        painter.setPen(QPen(QColor(0, 0, 0, 95), 2.0))
+        painter.setPen(QPen(QColor(0, 0, 0, 95), 1.8))
         painter.setBrush(Qt.BrushStyle.NoBrush)
         painter.drawPath(ep_l)
         painter.restore()
@@ -850,7 +850,7 @@ class NarutoDojutsuWidget(QWidget):
         up_l = QPainterPath()
         up_l.moveTo(p1_l)
         up_l.cubicTo(cu1_l, cu2_l, p2_l)
-        pen_up = QPen(QColor(6, 6, 10), 2.1)
+        pen_up = QPen(QColor(6, 6, 10), 2.2)
         pen_up.setCapStyle(Qt.PenCapStyle.RoundCap)
         painter.setPen(pen_up)
         painter.drawPath(up_l)
@@ -865,7 +865,7 @@ class NarutoDojutsuWidget(QWidget):
         # 2. MATA KANAN: GLOSSY PURPLE RINNEGAN WITH SPECULAR GLINT
         cx_r = 74.0
         self._draw_socket_mist(painter, cx_r, cy)
-        ep_r, p1_r, p2_r, cu1_r, cu2_r, cdn_r = self._human_eye_path(cx_r, cy, False, ef)
+        ep_r, p1_r, p2_r, cu1_r, cu2_r, cdn_r = self._sleek_eye_path(cx_r, cy, False, ef)
         painter.save()
         painter.setClipPath(ep_r)
 
@@ -873,44 +873,41 @@ class NarutoDojutsuWidget(QWidget):
         iy_r = cy + 0.2
 
         rin_bg = QRadialGradient(ix_r, iy_r, 17.5)
-        rin_bg.setColorAt(0.0, QColor(192, 102, 255))
-        rin_bg.setColorAt(0.45, QColor(156, 54, 240))
-        rin_bg.setColorAt(0.85, QColor(112, 28, 188))
-        rin_bg.setColorAt(1.0, QColor(78, 18, 138))
+        rin_bg.setColorAt(0.0, QColor(185, 85, 255))
+        rin_bg.setColorAt(0.5, QColor(145, 42, 230))
+        rin_bg.setColorAt(0.85, QColor(102, 22, 178))
+        rin_bg.setColorAt(1.0, QColor(72, 14, 130))
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(rin_bg)
         painter.drawPath(ep_r)
 
-        lid_shadow = QLinearGradient(cx_r, cy - 10, cx_r, cy + 2)
+        lid_shadow = QLinearGradient(cx_r, cy - 8, cx_r, cy + 2)
         lid_shadow.setColorAt(0.0, QColor(15, 4, 30, 125))
         lid_shadow.setColorAt(1.0, QColor(15, 4, 30, 0))
         painter.setBrush(lid_shadow)
         painter.drawPath(ep_r)
 
         painter.setBrush(Qt.BrushStyle.NoBrush)
-        painter.setPen(QPen(QColor(22, 6, 40, 200), 0.8))
-        for rr in [3.6, 6.4, 9.4, 12.6, 15.8]:
+        painter.setPen(QPen(QColor(22, 6, 40, 190), 0.75))
+        for rr in [3.5, 6.2, 9.2, 12.4, 15.6]:
             painter.drawEllipse(QPointF(ix_r, iy_r), rr, rr)
 
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(QColor(8, 2, 14))
-        painter.drawEllipse(QPointF(ix_r, iy_r), 1.8, 1.8)
+        painter.drawEllipse(QPointF(ix_r, iy_r), 1.9, 1.9)
 
-        for r_ring, offset in [(6.4, 0.0), (12.6, 60.0)]:
+        for r_ring, offset in [(6.2, 0.0), (12.4, 60.0)]:
             for i in range(3):
                 deg = self.tomoe_angle + offset + i * 120.0
                 rad = math.radians(deg)
                 tx, ty = ix_r + r_ring * math.cos(rad), iy_r + r_ring * math.sin(rad)
                 painter.setPen(Qt.PenStyle.NoPen)
                 painter.setBrush(QColor(8, 2, 14))
-                painter.drawEllipse(QPointF(tx, ty), 1.15, 1.15)
-                tail_rad = math.radians(deg - 28.0)
-                painter.setPen(QPen(QColor(8, 2, 14), 0.8))
-                painter.drawLine(QPointF(tx, ty), QPointF(ix_r + (r_ring + 0.4) * math.cos(tail_rad), iy_r + (r_ring + 0.4) * math.sin(tail_rad)))
+                painter.drawEllipse(QPointF(tx, ty), 1.1, 1.1)
 
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(QColor(255, 255, 255, 240))
-        painter.drawEllipse(QPointF(ix_r + 3.2, iy_r - 3.6), 1.4, 1.1)
+        painter.drawEllipse(QPointF(ix_r + 3.0, iy_r - 2.6), 1.3, 1.0)
         painter.restore()
 
         up_r = QPainterPath()

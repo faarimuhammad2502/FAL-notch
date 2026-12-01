@@ -1,0 +1,8 @@
+{
+  "sfx_enabled": true,
+  "eye_cycle_minutes": 45,
+  "caps_hud_enabled": true,
+  "volume_hud_enabled": true,
+  "fullscreen_autohide": true,
+  "prayer_alert_enabled": true
+}

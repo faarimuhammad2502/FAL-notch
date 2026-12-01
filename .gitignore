@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.log
+*.bak*
+*_bak.py
+prayer_cache.json
+.env
+.venv/
+venv/
+.DS_Store
+Thumbs.db

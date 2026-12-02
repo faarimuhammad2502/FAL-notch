@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FAL — Fun Assistant Land | Dynamic Island for Windows 11</title>
+  <meta name="description" content="FAL is a tactile, matte-engineered Dynamic Island utility notch for Windows 11 with live prayer Solar Arc, agenda, media controls, water tracker, and Cyber-Kitsune companion." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Segoe UI Variable', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            carbon: '#0B0C0E',
+            graphite: '#14161A',
+            hairline: '#242730',
+            alabaster: '#F4F5F7',
+            ash: '#8B919E',
+            mint: '#22C55E',
+            amber: '#F59E0B',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: #0B0C0E;
+      color: #F4F5F7;
+      font-family: 'Inter', system-ui, sans-serif;
+      margin: 0;
+      overflow-x: hidden;
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Flush MacBook Notch Shell */
+    #fal-live-notch {
+      position: fixed;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 224px;
+      height: 36px;
+      background: #000000;
+      border-radius: 0 0 18px 18px;
+      z-index: 1000;
+      overflow: hidden;
+      transition: width 220ms cubic-bezier(0.16, 1, 0.3, 1),
+                  height 220ms cubic-bezier(0.16, 1, 0.3, 1),
+                  border-radius 220ms cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+    }
+    #fal-live-notch.expanded {
+      width: min(540px, 95vw);
+      height: 256px;
+      border-radius: 0 0 22px 22px;
+    }
+    #fal-notch-expanded {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 150ms ease-out;
+    }
+    #fal-live-notch.expanded #fal-notch-expanded {
+      opacity: 1;
+      pointer-events: auto;
+      transition: opacity 180ms ease-out 60ms;
+    }
+    #fal-live-notch.expanded #fal-notch-idle {
+      display: none;
+    }
+
+    /* Tactile 3D Keycap Button */
+    .keycap {
+      background: linear-gradient(180deg, #222630 0%, #14171E 100%);
+      border-top: 1px solid #353B49;
+      border-left: 1px solid #242832;
+      border-right: 1px solid #242832;
+      border-bottom: 2px solid #050608;
+      border-radius: 6px;
+      transition: transform 90ms ease, color 120ms ease;
+    }
+    .keycap:active { transform: translateY(1px); }
+    .keycap-active {
+      background: linear-gradient(180deg, #252A36 0%, #161922 100%);
+      border-top: 1px solid #3F4758;
+      border-bottom: 2px solid #050608;
+      color: #22C55E !important;
+    }
+
+    /* Equalizer Animation */
+    @keyframes eqBar {
+      0%, 100% { height: 4px; }
+      50% { height: 14px; }
+    }
+    .eq-bar {
+      width: 2.5px;
+      background: #22C55E;
+      border-radius: 2px;
+      animation: eqBar 0.8s ease-in-out infinite;
+    }
+    .eq-bar:nth-child(2) { animation-delay: 0.2s; }
+    .eq-bar:nth-child(3) { animation-delay: 0.4s; }
+    .eq-bar:nth-child(4) { animation-delay: 0.15s; }
+
+    /* Kitsune Blink */
+    @keyframes kitsuneBlink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      96% { transform: scaleY(0.08); }
+    }
+    .kitsune-eye-group {
+      transform-origin: center;
+      transform-box: fill-box;
+      animation: kitsuneBlink 4.5s infinite;
+    }
+  </style>
+</head>
+<!-- MFA-EV -->
+<body class="antialiased selection:bg-mint/20 selection:text-mint">
+
+  <!-- LIVE INTERACTIVE TOP NOTCH (#coba) -->
+  <div id="fal-live-notch" aria-label="FAL Live Interactive Notch">
+    <!-- IDLE BAR -->
+    <div id="fal-notch-idle" class="h-full px-4 flex items-center justify-between text-xs cursor-pointer">
+      <!-- Mode A: Clock + Battery -->
+      <div id="idle-mode-clock" class="w-full flex items-center justify-between">
+        <span id="live-clock" class="font-semibold text-alabaster tabular tracking-tight text-[13px]">10:59</span>
+        <div class="flex items-center gap-1.5">
+          <span class="text-[11px] font-semibold text-alabaster tabular">79%</span>
+          <div class="w-[21px] h-[11px] rounded-[3px] border border-[#525866] bg-[#14161A] p-[1.5px] relative flex items-center">
+            <div class="h-full w-[78%] bg-mint rounded-[1.5px]"></div>
+            <div class="w-[2px] h-[4.5px] bg-[#525866] rounded-r-sm absolute -right-[3px]"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mode B: Cyber-Kitsune Mascot Idle -->
+      <div id="idle-mode-kitsune" class="hidden w-full items-center justify-center">
+        <svg width="64" height="24" viewBox="0 0 64 24" fill="none">
+          <path d="M10 4L20 12L12 18Z" fill="#181B22" stroke="#2E3442" stroke-width="1"/>
+          <path d="M54 4L44 12L52 18Z" fill="#181B22" stroke="#2E3442" stroke-width="1"/>
+          <path d="M16 9C24 6 40 6 48 9L44 20L32 23L20 20Z" fill="#14161A" stroke="#242730" stroke-width="1"/>
+          <g class="kitsune-eye-group">
+            <path d="M21 13L27 14L23 16Z" fill="#22C55E"/>
+            <path d="M43 13L37 14L41 16Z" fill="#22C55E"/>
+          </g>
+          <path d="M30 19L34 19L32 21Z" fill="#8B919E"/>
+        </svg>
+      </div>
+
+      <!-- Mode C: Dojutsu Animation (Eyes Only) -->
+      <div id="idle-mode-dojutsu" class="hidden w-full items-center justify-center">
+        <svg width="96" height="26" viewBox="0 0 96 26" fill="none">
+          <!-- Left: Sharingan -->
+          <path d="M8 10C15 7 29 9 39 15C28 19 16 18 8 10Z" fill="#F4F6FA" stroke="#08080C" stroke-width="1.5"/>
+          <circle cx="24" cy="13" r="5.5" fill="#0B060B"/>
+          <circle cx="24" cy="13" r="3.6" stroke="#EF4444" stroke-width="1.3"/>
+          <circle cx="24" cy="13" r="1.3" fill="#EF4444"/>
+          <!-- Right: Rinnegan -->
+          <path d="M88 10C81 7 67 9 57 15C68 19 80 18 88 10Z" fill="#9333EA" stroke="#08080C" stroke-width="1.5"/>
+          <circle cx="72" cy="13" r="6" stroke="#1E0936" stroke-width="0.8"/>
+          <circle cx="72" cy="13" r="3.5" stroke="#1E0936" stroke-width="0.8"/>
+          <circle cx="72" cy="13" r="1.6" fill="#0B0314"/>
+          <circle cx="75" cy="10.5" r="1.1" fill="#FFFFFF"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- EXPANDED DASHBOARD (540 x 256) -->
+    <div id="fal-notch-expanded" class="h-full flex flex-col justify-between p-3 text-xs">
+      <!-- Tab Pages -->
+      <div class="flex-1 overflow-hidden">
+        <!-- TAB 0: TODAY -->
+        <div data-tab="0" class="notch-tab h-full grid grid-cols-12 gap-3">
+          <div class="col-span-5 border-r border-hairline pr-3 flex flex-col justify-between">
+            <div class="flex items-center justify-between text-[11px] font-semibold text-alabaster">
+              <span>&lsaquo;</span>
+              <span>December 2026</span>
+              <span>&rsaquo;</span>
+            </div>
+            <div class="grid grid-cols-7 gap-y-1 text-center text-[10px] tabular">
+              <span class="text-ash">M</span><span class="text-ash">T</span><span class="text-ash">W</span><span class="text-ash">T</span><span class="text-ash">F</span><span class="text-ash">S</span><span class="text-ash">S</span>
+              <span class="text-ash/40">30</span><span>1</span><span class="bg-mint text-carbon font-bold rounded-full w-5 h-5 mx-auto flex items-center justify-center">2</span><span>3</span><span>4</span><span>5</span><span>6</span>
+              <span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span>
+              <span>14</span><span>15</span><span>16</span><span>17</span><span>18</span><span>19</span><span>20</span>
+              <span>21</span><span>22</span><span>23</span><span>24</span><span class="text-mint">25</span><span>26</span><span>27</span>
+            </div>
+          </div>
+          <div class="col-span-7 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <div class="flex gap-1.5">
+                <button id="subtab-tasks" onclick="switchSubTab('tasks')" class="keycap keycap-active px-2.5 py-0.5 text-[10px] font-semibold">Tasks</button>
+                <button id="subtab-clip" onclick="switchSubTab('clip')" class="keycap px-2.5 py-0.5 text-[10px] font-medium text-ash">Clipboard</button>
+              </div>
+              <span class="text-[10px] text-ash tabular">Jakarta Timur</span>
+            </div>
+            <div id="panel-tasks" class="space-y-1.5 my-1">
+              <label class="flex items-center gap-2 bg-graphite border border-hairline rounded-md px-2.5 py-1.5 cursor-pointer">
+                <input type="checkbox" class="accent-mint" />
+                <span class="text-[11px] text-alabaster">Kunjungan Edukasi</span>
+              </label>
+              <label class="flex items-center gap-2 bg-graphite border border-hairline rounded-md px-2.5 py-1.5 cursor-pointer">
+                <input type="checkbox" class="accent-mint" />
+                <span class="text-[11px] text-alabaster">Mukhayam ICB</span>
+              </label>
+            </div>
+            <div id="panel-clip" class="hidden space-y-1.5 my-1">
+              <div class="flex items-center justify-between bg-graphite border border-hairline rounded-md px-2.5 py-1.5">
+                <span class="text-[10px] text-ash truncate max-w-[180px]">https://github.com/faarimuhammad2502/FAL-notch</span>
+                <button onclick="copyDemo(this)" class="text-[10px] text-mint font-semibold">Salin</button>
+              </div>
+              <div class="flex items-center justify-between bg-graphite border border-hairline rounded-md px-2.5 py-1.5">
+                <span class="text-[10px] text-ash truncate max-w-[180px]">pip install PyQt6 psutil</span>
+                <button onclick="copyDemo(this)" class="text-[10px] text-mint font-semibold">Salin</button>
+              </div>
+            </div>
+            <div class="flex gap-1.5">
+              <input id="web-task-input" type="text" placeholder="Add a task..." class="flex-1 bg-graphite border border-hairline rounded-md px-2.5 py-1 text-[11px] text-alabaster focus:outline-none focus:border-mint" />
+              <button onclick="addWebTask()" class="keycap px-2.5 text-mint font-bold">+</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 1: PRAYER + SOLAR ARC -->
+        <div data-tab="1" class="notch-tab hidden h-full flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-semibold text-alabaster">Kota Jakarta Timur</span>
+            <span class="text-[10px] text-amber bg-graphite border border-hairline px-2 py-0.5 rounded-md tabular">Menuju Dzuhur &bull; 11:45</span>
+          </div>
+          <svg viewBox="0 0 480 68" class="w-full h-[64px]">
+            <line x1="28" y1="56" x2="452" y2="56" stroke="#242730" stroke-width="1"/>
+            <path d="M 48 56 A 192 46 0 0 1 432 56" fill="none" stroke="#2E323D" stroke-width="1.3" stroke-dasharray="4 4"/>
+            <path d="M 48 56 A 192 46 0 0 1 225 11" fill="none" stroke="#F59E0B" stroke-width="2"/>
+            <circle cx="225" cy="11" r="10" fill="#F59E0B" fill-opacity="0.22"/>
+            <circle cx="225" cy="11" r="4.5" fill="#F59E0B"/>
+          </svg>
+          <div class="grid grid-cols-5 gap-1.5 text-center tabular">
+            <div class="bg-graphite/60 border border-hairline rounded-lg py-1.5"><div class="text-[9px] text-ash">Subuh</div><div class="text-[11px] font-semibold">04:12</div></div>
+            <div class="keycap keycap-active rounded-lg py-1.5"><div class="text-[9px] text-mint">Dzuhur</div><div class="text-[11px] font-bold text-alabaster">11:45</div></div>
+            <div class="bg-graphite/60 border border-hairline rounded-lg py-1.5"><div class="text-[9px] text-ash">Ashar</div><div class="text-[11px] font-semibold">15:08</div></div>
+            <div class="bg-graphite/60 border border-hairline rounded-lg py-1.5"><div class="text-[9px] text-ash">Maghrib</div><div class="text-[11px] font-semibold">17:52</div></div>
+            <div class="bg-graphite/60 border border-hairline rounded-lg py-1.5"><div class="text-[9px] text-ash">Isya</div><div class="text-[11px] font-semibold">19:05</div></div>
+          </div>
+        </div>
+
+        <!-- TAB 2: MUSIC -->
+        <div data-tab="2" class="notch-tab hidden h-full flex items-center justify-between px-3">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-lg bg-graphite border border-hairline flex items-center justify-center text-mint font-mono text-xs">WAV</div>
+            <div>
+              <div class="text-[12px] font-semibold text-alabaster">Midnight Focus</div>
+              <div class="text-[10px] text-ash">Spotify &bull; Windows Session</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button class="keycap w-8 h-8 rounded-full text-xs">&lsaquo;</button>
+            <button id="web-play-btn" onclick="togglePlayDemo()" class="keycap w-9 h-9 rounded-full text-xs text-mint font-bold">||</button>
+            <button class="keycap w-8 h-8 rounded-full text-xs">&rsaquo;</button>
+          </div>
+          <div class="flex items-end gap-1 h-4">
+            <div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div>
+          </div>
+        </div>
+
+        <!-- TAB 3: TIMER -->
+        <div data-tab="3" class="notch-tab hidden h-full flex flex-col justify-center items-center gap-2">
+          <div class="text-[10px] text-ash font-mono">CPU: 14% &bull; RAM: 46%</div>
+          <div id="web-timer-display" class="text-2xl font-bold font-mono text-alabaster tabular">25:00</div>
+          <div class="flex gap-2">
+            <button onclick="toggleTimerDemo()" id="web-timer-btn" class="keycap px-4 py-1 text-[11px] font-semibold text-mint">Start</button>
+            <button onclick="resetTimerDemo(25)" class="keycap px-3 py-1 text-[11px]">25m</button>
+            <button onclick="resetTimerDemo(5)" class="keycap px-3 py-1 text-[11px]">5m</button>
+          </div>
+        </div>
+
+        <!-- TAB 4: WATER -->
+        <div data-tab="4" class="notch-tab hidden h-full flex flex-col justify-center gap-2.5 px-4">
+          <div class="flex justify-between text-[11px] font-semibold">
+            <span class="text-alabaster">Hydration &amp; Wellness</span>
+            <span id="web-water-val" class="text-mint tabular">750 / 2000 ml</span>
+          </div>
+          <div class="w-full h-2 bg-graphite border border-hairline rounded overflow-hidden">
+            <div id="web-water-bar" class="h-full bg-mint transition-all duration-200" style="width: 37.5%"></div>
+          </div>
+          <div class="flex justify-center gap-2">
+            <button onclick="addWaterDemo(250)" class="keycap px-3 py-1 text-[10px] font-semibold">+ 250 ml</button>
+            <button onclick="addWaterDemo(500)" class="keycap px-3 py-1 text-[10px] font-semibold">+ 500 ml</button>
+            <button onclick="addWaterDemo(0)" class="keycap px-3 py-1 text-[10px] text-ash">Reset</button>
+          </div>
+        </div>
+
+        <!-- TAB 5: SHELF -->
+        <div data-tab="5" class="notch-tab hidden h-full flex flex-col justify-center items-center border border-dashed border-hairline rounded-lg text-center p-4">
+          <div class="text-[11px] font-semibold text-alabaster">Transit File Shelf</div>
+          <div class="text-[10px] text-ash mt-1">Drop files here to stage and drag directly into WhatsApp Web or Gmail.</div>
+        </div>
+
+        <!-- TAB 6: JARVIS -->
+        <div data-tab="6" class="notch-tab hidden h-full flex flex-col justify-center gap-2 px-3">
+          <div class="flex items-center justify-center gap-2 text-[11px] font-semibold text-mint">
+            <span class="w-2 h-2 rounded-full bg-mint inline-block"></span>
+            <span>JARVIS AI: STANDBY</span>
+          </div>
+          <input type="text" placeholder="Send quick command to JARVIS..." class="w-full bg-graphite border border-hairline rounded-md px-3 py-1.5 text-[11px] text-alabaster focus:outline-none focus:border-mint" />
+        </div>
+      </div>
+
+      <!-- BOTTOM DOCK -->
+      <div class="pt-2 border-t border-hairline/60 flex items-center justify-between gap-1">
+        <button onclick="prevNotchTab()" class="keycap w-6 h-6 text-[11px] text-ash">&lsaquo;</button>
+        <div class="flex items-center gap-1 flex-1 justify-center">
+          <button onclick="switchNotchTab(0)" class="dock-btn keycap keycap-active px-2 h-6 text-[10px] font-semibold">Today</button>
+          <button onclick="switchNotchTab(1)" class="dock-btn keycap px-2 h-6 text-[10px] text-ash">Prayer</button>
+          <button onclick="switchNotchTab(2)" class="dock-btn keycap px-2 h-6 text-[10px] text-ash">Music</button>
+          <button onclick="switchNotchTab(3)" class="dock-btn keycap px-2 h-6 text-[10px] text-ash">Timer</button>
+          <button onclick="switchNotchTab(4)" class="dock-btn keycap px-2 h-6 text-[10px] text-ash">Water</button>
+          <button onclick="switchNotchTab(5)" class="dock-btn keycap px-2 h-6 text-[10px] text-ash">Shelf</button>
+          <button onclick="switchNotchTab(6)" class="dock-btn keycap px-2 h-6 text-[10px] text-ash">JARVIS</button>
+        </div>
+        <button onclick="openSettingsModal()" class="keycap w-6 h-6 text-[11px] text-ash hover:text-mint" title="FAL Settings">&#9881;</button>
+        <button onclick="nextNotchTab()" class="keycap w-6 h-6 text-[11px] text-ash">&rsaquo;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN LANDING PAGE -->
+  <main class="max-w-5xl mx-auto px-6 pt-24 pb-20">
+    <!-- TOP NAV -->
+    <nav class="flex items-center justify-between pb-12 border-b border-hairline">
+      <div class="flex items-center gap-2.5">
+        <div class="w-7 h-7 rounded-lg bg-graphite border border-hairline flex items-center justify-center text-mint font-mono text-[11px] font-bold">FAL</div>
+        <span class="font-semibold tracking-tight text-sm text-alabaster">Fun Assistant Land</span>
+      </div>
+      <div class="flex items-center gap-6 text-xs text-ash">
+        <a href="#coba" onclick="expandLiveNotch()" class="hover:text-alabaster transition">Live Notch</a>
+        <a href="#features" class="hover:text-alabaster transition">Features</a>
+        <a href="#support" class="hover:text-alabaster transition">Install</a>
+        <a href="https://github.com/faarimuhammad2502/FAL-notch" target="_blank" class="keycap px-3 py-1.5 text-alabaster font-medium hover:text-mint">GitHub</a>
+      </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <section id="coba" class="py-16 grid md:grid-cols-12 gap-10 items-center border-b border-hairline">
+      <div class="md:col-span-7 space-y-6">
+        <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-graphite border border-hairline text-[11px] font-mono text-ash">
+          <span class="w-1.5 h-1.5 rounded-full bg-mint"></span>
+          <span>WINDOWS 11 DYNAMIC ISLAND &bull; V2.1</span>
+        </div>
+        <h1 class="text-4xl md:text-5xl font-bold tracking-tight leading-[1.1] text-alabaster">
+          Your top bezel, <span class="text-mint">precision-engineered</span>.
+        </h1>
+        <p class="text-ash text-base leading-relaxed max-w-xl">
+          FAL turns the top-center of Windows 11 into a matte, zero-bloat Dynamic Island. Hover the live notch above to test the animated Solar Arc, Agenda, Water Tracker, Media controls, and macOS-styled Settings.
+        </p>
+
+        <!-- Interactive Idle Mode Switcher -->
+        <div class="flex flex-wrap items-center gap-2.5 pt-2">
+          <button onclick="expandLiveNotch()" class="bg-mint text-carbon font-semibold text-xs px-4 py-2.5 rounded-md hover:opacity-90 transition">
+            Try Live Notch Above
+          </button>
+          <a href="https://github.com/faarimuhammad2502/FAL-notch" target="_blank" class="keycap text-xs font-medium px-4 py-2.5 text-alabaster hover:text-mint">
+            Download Source
+          </a>
+        </div>
+
+        <div class="pt-2 flex flex-wrap items-center gap-2 text-[11px] text-ash">
+          <span>Preview Notch Idle Mode:</span>
+          <button onclick="setIdleMode('clock')" class="idle-mode-btn keycap keycap-active px-2.5 py-1">Clock &amp; Battery</button>
+          <button onclick="setIdleMode('kitsune')" class="idle-mode-btn keycap px-2.5 py-1">Cyber-Kitsune Mascot</button>
+          <button onclick="setIdleMode('dojutsu')" class="idle-mode-btn keycap px-2.5 py-1">Dojutsu Animation</button>
+        </div>
+      </div>
+
+      <!-- ORIGINAL FAL MASCOT: CYBER-KITSUNE -->
+      <div class="md:col-span-5 flex flex-col items-center">
+        <div class="w-full max-w-[300px] bg-graphite border border-hairline rounded-2xl p-6 flex flex-col items-center gap-4">
+          <svg id="kitsune-hero-svg" width="180" height="160" viewBox="0 0 180 160" fill="none">
+            <!-- Left & Right Ears -->
+            <path d="M36 22L68 58L42 78Z" fill="#1A1D24" stroke="#2E3442" stroke-width="1.5"/>
+            <path d="M44 36L60 56L47 68Z" fill="#22C55E" fill-opacity="0.18"/>
+            <path d="M144 22L112 58L138 78Z" fill="#1A1D24" stroke="#2E3442" stroke-width="1.5"/>
+            <path d="M136 36L120 56L133 68Z" fill="#22C55E" fill-opacity="0.18"/>
+
+            <!-- Geometric Fox Head -->
+            <path d="M42 66C64 52 116 52 138 66L146 98L90 138L34 98Z" fill="#0B0C0E" stroke="#2E3442" stroke-width="1.5"/>
+            <path d="M34 98L64 96L90 138Z" fill="#14161A"/>
+            <path d="M146 98L116 96L90 138Z" fill="#14161A"/>
+
+            <!-- Cheek Markings -->
+            <path d="M48 92L64 95" stroke="#22C55E" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.6"/>
+            <path d="M132 92L116 95" stroke="#22C55E" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.6"/>
+
+            <!-- Expressive Cursor-Tracking Eyes -->
+            <g class="kitsune-eye-group">
+              <path d="M52 84L74 88L60 95Z" fill="#14161A" stroke="#242730" stroke-width="1"/>
+              <circle id="kitsune-pupil-l" cx="63" cy="89" r="3.5" fill="#22C55E"/>
+
+              <path d="M128 84L106 88L120 95Z" fill="#14161A" stroke="#242730" stroke-width="1"/>
+              <circle id="kitsune-pupil-r" cx="117" cy="89" r="3.5" fill="#22C55E"/>
+            </g>
+
+            <!-- Nose -->
+            <path d="M85 118L95 118L90 124Z" fill="#8B919E"/>
+          </svg>
+          <div class="text-center">
+            <div class="text-xs font-semibold text-alabaster">Kitsune &mdash; FAL Official Mascot</div>
+            <div class="text-[11px] text-ash mt-0.5">Move your cursor to see Kitsune track your focus.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ASYMMETRIC FEATURE SHOWCASE -->
+    <section id="features" class="py-16 space-y-10 border-b border-hairline">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <div class="text-[11px] font-mono text-mint">BUILT FOR WINDOWS 11</div>
+          <h2 class="text-2xl font-bold tracking-tight mt-1">Crafted utility, zero visual noise.</h2>
+        </div>
+        <p class="text-xs text-ash max-w-sm">Every panel is engineered in PyQt6 with deep-sleep timers, 3D tactile hardware bevels, and a standalone macOS-styled settings window.</p>
+      </div>
+
+      <div class="grid md:grid-cols-12 gap-4">
+        <div class="md:col-span-7 bg-graphite border border-hairline rounded-xl p-6 space-y-3">
+          <div class="text-xs font-mono text-amber">PRAYER &amp; SOLAR ARC</div>
+          <h3 class="text-lg font-semibold">Live Sun-Cycle Horizon Tracking</h3>
+          <p class="text-xs text-ash leading-relaxed">
+            Automatically fetches your local 5-time prayer schedule and animates a solar orb gliding smoothly from Subuh to Maghrib, transitioning into a crescent moon overnight.
+          </p>
+        </div>
+        <div class="md:col-span-5 bg-graphite border border-hairline rounded-xl p-6 space-y-3">
+          <div class="text-xs font-mono text-mint">MACOS SETTINGS WINDOW</div>
+          <h3 class="text-lg font-semibold">Native Traffic-Light Controls</h3>
+          <p class="text-xs text-ash leading-relaxed">
+            Dedicated 820&times;560px frameless window with custom macOS close, minimize, and maximize buttons, live search, and instant JSON persistence.
+          </p>
+        </div>
+        <div class="md:col-span-4 bg-graphite border border-hairline rounded-xl p-5 space-y-2">
+          <div class="text-xs font-semibold text-alabaster">Today &amp; Clipboard</div>
+          <p class="text-xs text-ash">Interactive monthly calendar, persistent task checklist, and 5-slot clipboard history.</p>
+        </div>
+        <div class="md:col-span-4 bg-graphite border border-hairline rounded-xl p-5 space-y-2">
+          <div class="text-xs font-semibold text-alabaster">Water &amp; Pomodoro</div>
+          <p class="text-xs text-ash">Daily 2000ml hydration tracker, 20-20-20 eye care, CPU/RAM telemetry, and focus timer.</p>
+        </div>
+        <div class="md:col-span-4 bg-graphite border border-hairline rounded-xl p-5 space-y-2">
+          <div class="text-xs font-semibold text-alabaster">Shelf &amp; JARVIS Bridge</div>
+          <p class="text-xs text-ash">Drag-and-drop file staging area plus real-time IPC bridge for JARVIS voice commands.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SUPPORT / INSTALL (#support) -->
+    <section id="support" class="py-16 grid md:grid-cols-12 gap-8 items-center">
+      <div class="md:col-span-6 space-y-3">
+        <div class="text-[11px] font-mono text-mint">QUICK START</div>
+        <h2 class="text-2xl font-bold tracking-tight">Run FAL in under 30 seconds.</h2>
+        <p class="text-xs text-ash leading-relaxed">
+          Requires Windows 11 (x64) and Python 3.10+. Launch silently in the background via <code class="text-alabaster font-mono">Mulai_FAL.vbs</code> or enable Start with Windows inside Settings.
+        </p>
+      </div>
+      <div class="md:col-span-6 bg-graphite border border-hairline rounded-xl p-5 font-mono text-xs text-alabaster space-y-2">
+        <div class="text-ash"># Clone and run FAL</div>
+        <div>git clone https://github.com/faarimuhammad2502/FAL-notch.git</div>
+        <div>cd FAL-notch &amp;&amp; pip install PyQt6 psutil</div>
+        <div class="text-mint">python main.py</div>
+      </div>
+    </section>
+
+    <footer class="pt-8 border-t border-hairline flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-ash">
+      <span>FAL &mdash; Fun Assistant Land by Muhammad Faari Akbar</span>
+      <a href="https://github.com/faarimuhammad2502/FAL-notch" target="_blank" class="hover:text-alabaster">github.com/faarimuhammad2502/FAL-notch</a>
+    </footer>
+  </main>
+
+  <!-- MACOS SETTINGS MODAL PREVIEW -->
+  <div id="settings-modal" class="hidden fixed inset-0 bg-black/70 z-[1100] flex items-center justify-center p-4">
+    <div class="w-full max-w-[680px] bg-carbon border border-hairline rounded-2xl overflow-hidden shadow-2xl">
+      <div class="h-10 bg-[#0F1014] border-b border-hairline px-4 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <button onclick="closeSettingsModal()" class="w-3 h-3 rounded-full bg-[#FF5F56]" title="Close"></button>
+          <span class="w-3 h-3 rounded-full bg-[#FFBD2E]"></span>
+          <span class="w-3 h-3 rounded-full bg-[#27C93F]"></span>
+          <span class="ml-3 text-xs text-ash font-medium">FAL Settings</span>
+        </div>
+        <span class="text-[10px] font-mono text-ash">macOS Window Preview</span>
+      </div>
+      <div class="grid grid-cols-12 min-h-[280px]">
+        <div class="col-span-4 bg-[#0F1014] border-r border-hairline p-4 space-y-1.5 text-xs">
+          <div class="text-[10px] font-bold text-ash/70 tracking-wider pb-1">BASICS</div>
+          <div class="bg-graphite border border-hairline text-mint rounded-md px-3 py-1.5 font-semibold">General</div>
+          <div class="text-ash px-3 py-1.5">Dojutsu &amp; HUD</div>
+          <div class="text-ash px-3 py-1.5">Sholat &amp; Solar Arc</div>
+          <div class="text-ash px-3 py-1.5">System &amp; Power</div>
+        </div>
+        <div class="col-span-8 p-5 space-y-3 text-xs">
+          <div class="text-base font-bold">General</div>
+          <div class="bg-graphite border border-hairline rounded-lg p-3 flex items-center justify-between">
+            <div>
+              <div class="font-semibold">Start with Windows</div>
+              <div class="text-[10px] text-ash">Launch FAL silently when Windows 11 starts.</div>
+            </div>
+            <div class="w-9 h-5 bg-mint rounded-full p-0.5 flex justify-end"><div class="w-4 h-4 bg-carbon rounded-full"></div></div>
+          </div>
+          <div class="bg-graphite border border-hairline rounded-lg p-3 flex items-center justify-between">
+            <div>
+              <div class="font-semibold">Fullscreen Autohide</div>
+              <div class="text-[10px] text-ash">Hide notch automatically during games or fullscreen video.</div>
+            </div>
+            <div class="w-9 h-5 bg-mint rounded-full p-0.5 flex justify-end"><div class="w-4 h-4 bg-carbon rounded-full"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const notch = document.getElementById('fal-live-notch');
+    let leaveTimer = null;
+
+    notch.addEventListener('mouseenter', () => {
+      clearTimeout(leaveTimer);
+      notch.classList.add('expanded');
+    });
+    notch.addEventListener('mouseleave', () => {
+      leaveTimer = setTimeout(() => notch.classList.remove('expanded'), 120);
+    });
+
+    function expandLiveNotch() {
+      notch.classList.add('expanded');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setIdleMode(mode) {
+      document.getElementById('idle-mode-clock').classList.toggle('hidden', mode !== 'clock');
+      document.getElementById('idle-mode-clock').classList.toggle('flex', mode === 'clock');
+      document.getElementById('idle-mode-kitsune').classList.toggle('hidden', mode !== 'kitsune');
+      document.getElementById('idle-mode-kitsune').classList.toggle('flex', mode === 'kitsune');
+      document.getElementById('idle-mode-dojutsu').classList.toggle('hidden', mode !== 'dojutsu');
+      document.getElementById('idle-mode-dojutsu').classList.toggle('flex', mode === 'dojutsu');
+      document.querySelectorAll('.idle-mode-btn').forEach((b, idx) => {
+        const keys = ['clock', 'kitsune', 'dojutsu'];
+        b.classList.toggle('keycap-active', keys[idx] === mode);
+      });
+    }
+
+    let currentTab = 0;
+    function switchNotchTab(idx) {
+      currentTab = idx;
+      document.querySelectorAll('.notch-tab').forEach(el => {
+        el.classList.toggle('hidden', Number(el.dataset.tab) !== idx);
+      });
+      document.querySelectorAll('.dock-btn').forEach((btn, i) => {
+        btn.classList.toggle('keycap-active', i === idx);
+        btn.classList.toggle('text-ash', i !== idx);
+      });
+    }
+    function prevNotchTab() { switchNotchTab((currentTab + 6) % 7); }
+    function nextNotchTab() { switchNotchTab((currentTab + 1) % 7); }
+
+    function switchSubTab(mode) {
+      document.getElementById('panel-tasks').classList.toggle('hidden', mode !== 'tasks');
+      document.getElementById('panel-clip').classList.toggle('hidden', mode !== 'clip');
+      document.getElementById('subtab-tasks').classList.toggle('keycap-active', mode === 'tasks');
+      document.getElementById('subtab-clip').classList.toggle('keycap-active', mode === 'clip');
+    }
+
+    function addWebTask() {
+      const inp = document.getElementById('web-task-input');
+      const val = inp.value.trim();
+      if (!val) return;
+      const lbl = document.createElement('label');
+      lbl.className = 'flex items-center gap-2 bg-graphite border border-hairline rounded-md px-2.5 py-1.5 cursor-pointer';
+      lbl.innerHTML = `<input type="checkbox" class="accent-mint" /><span class="text-[11px] text-alabaster"></span>`;
+      lbl.querySelector('span').textContent = val;
+      document.getElementById('panel-tasks').appendChild(lbl);
+      inp.value = '';
+    }
+
+    function copyDemo(btn) {
+      btn.textContent = 'Tersalin';
+      setTimeout(() => { btn.textContent = 'Salin'; }, 1200);
+    }
+
+    // Water Demo
+    let waterMl = 750;
+    function addWaterDemo(amt) {
+      waterMl = amt === 0 ? 0 : Math.min(2000, waterMl + amt);
+      document.getElementById('web-water-val').textContent = `${waterMl} / 2000 ml`;
+      document.getElementById('web-water-bar').style.width = `${(waterMl / 2000) * 100}%`;
+    }
+
+    // Timer Demo
+    let timerSec = 25 * 60;
+    let timerInt = null;
+    function renderTimer() {
+      const m = String(Math.floor(timerSec / 60)).padStart(2, '0');
+      const s = String(timerSec % 60).padStart(2, '0');
+      document.getElementById('web-timer-display').textContent = `${m}:${s}`;
+    }
+    function toggleTimerDemo() {
+      const btn = document.getElementById('web-timer-btn');
+      if (timerInt) {
+        clearInterval(timerInt);
+        timerInt = null;
+        btn.textContent = 'Start';
+      } else {
+        btn.textContent = 'Pause';
+        timerInt = setInterval(() => {
+          if (timerSec > 0) { timerSec--; renderTimer(); }
+        }, 1000);
+      }
+    }
+    function resetTimerDemo(mins) {
+      clearInterval(timerInt);
+      timerInt = null;
+      document.getElementById('web-timer-btn').textContent = 'Start';
+      timerSec = mins * 60;
+      renderTimer();
+    }
+
+    function togglePlayDemo() {
+      const btn = document.getElementById('web-play-btn');
+      btn.textContent = btn.textContent === '||' ? '▶' : '||';
+    }
+
+    function openSettingsModal() { document.getElementById('settings-modal').classList.remove('hidden'); }
+    function closeSettingsModal() { document.getElementById('settings-modal').classList.add('hidden'); }
+
+    // Live Clock
+    function updateClock() {
+      const d = new Date();
+      document.getElementById('live-clock').textContent =
+        String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    }
+    updateClock();
+    setInterval(updateClock, 15000);
+
+    // Cyber-Kitsune Cursor Eye Tracking
+    document.addEventListener('mousemove', (e) => {
+      const svg = document.getElementById('kitsune-hero-svg');
+      if (!svg) return;
+      const rect = svg.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const dx = Math.max(-3.5, Math.min(3.5, (e.clientX - cx) / 90));
+      const dy = Math.max(-2.5, Math.min(2.5, (e.clientY - cy) / 90));
+      document.getElementById('kitsune-pupil-l').setAttribute('cx', 63 + dx);
+      document.getElementById('kitsune-pupil-l').setAttribute('cy', 89 + dy);
+      document.getElementById('kitsune-pupil-r').setAttribute('cx', 117 + dx);
+      document.getElementById('kitsune-pupil-r').setAttribute('cy', 89 + dy);
+    });
+  </script>
+</body>
+</html>

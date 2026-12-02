@@ -1,38 +1,61 @@
 # FAL — Fun Assistant Land
 
-A tactile, matte-engineered Dynamic Island desktop utility for Windows 11, built with Python and PyQt6.
+A GPU-accelerated Dynamic Island desktop utility for Windows 11, powered by an **Electron 33** compositing shell and a **Python** local backend (`127.0.0.1:5056`).
 
-FAL anchors quietly at the top-center of your display (`210 x 36 px` collapsed, `540 x 250 px` expanded) and provides instant, zero-clutter access to your daily agenda, clipboard history, live prayer schedule with an animated solar arc, system telemetry, media playback controls, drag-and-drop file shelf, JARVIS AI bridge, and a standalone macOS-inspired settings window.
+FAL anchors cleanly to the top-center display bezel with concave hardware ears (`244 x 38 px` idle, `560 x 274 px` expanded on cursor hover) and provides instant access to your daily agenda, clipboard history, live prayer schedule with an animated Solar Arc horizon, Windows GSMTC media playback with synced LRCLIB lyrics, hydration telemetry, drag-and-drop file staging, JARVIS AI bridge, a reactive 3D Cyber-Kitsune companion, and a standalone `960 x 620 px` macOS-styled Settings window.
+
+![FAL Notch Hero with 3D Cyber-Kitsune Mascot](docs/assets/fal-hero-kitsune.png)
 
 ---
 
-## Design System
+## Official 3D Mascot: Cyber-Kitsune
 
-FAL follows a strict **Matte Carbon** interface discipline inspired by hardware utilities and precision desktop tools—eliminating decorative gradients, heavy blur, and visual noise.
+FAL features **Cyber-Kitsune**, a sculpted 3D Deep Navy cybernetic fox mascot built directly into the top bezel companion slot. Rendered with a recessed matte visor (`#03060C`) and glowing `#38BDF8` eyes, Cyber-Kitsune responds dynamically to workspace state:
+
+- **Cursor Focus Tracking:** Eyes follow pointer movement cleanly inside the visor.
+- **Natural Blink & Breathing:** Organic idle blink cycle paired with subtle vertical hover kinematics.
+- **Battery & Mood Expressions:** Automatically shifts into curved happy eyes (`MOOD: CHARGING HAPPY`) when AC power is connected or interaction mode triggers.
+- **Dojutsu Idle Companion Option:** Switchable inside Settings between Clock & Battery, Cyber-Kitsune 3D, Eternal Mangekyo Sharingan, and 6-Tomoe Rinnegan HUD modes.
+
+![3D Cyber-Kitsune Mascot and Standalone macOS Settings Window](docs/assets/fal-mascot-settings.png)
+
+---
+
+## 3D Feature Showcase
+
+### 60 FPS Hover Reveal & Today Workspace
+
+Spring-eased bezel dropdown reveals a monthly calendar paired with a persistent task list (`tasks_fal.json`) and a 5-slot clipboard manager with one-click copy.
+
+![60 FPS Hover Reveal and Today Dashboard](docs/assets/fal-feature-today.png)
+
+### Prayer Times & Real-Time Solar Arc
+
+Resolves local 5-time prayer schedules automatically by city (`prayer_service.py`) and animates a live semicircular Solar Arc showing sun progression from Subuh to Maghrib, transitioning to a crescent moon overnight.
+
+![Live Prayer Schedule and Animated Solar Arc](docs/assets/fal-feature-prayer.png)
+
+### Windows Media Integration & Synced LRCLIB Lyrics
+
+Captures active playback metadata and timeline progress from Spotify, YouTube, and browsers via Windows GSMTC (`media_service.py`), fetches timed LRC lyrics via LRCLIB, supports manual lyric search (`Cari Lirik`), and includes live `-0.5s` / `+0.5s` timing sync controls.
+
+![Music Controller and Live LRCLIB Synced Lyrics](docs/assets/fal-feature-music.png)
+
+---
+
+## Design System: Deep Dark Navy 3D
 
 | Token | Hex | Role |
 | :--- | :--- | :--- |
-| Surface Base | `#0B0C0E` | Outer island shell and primary canvas |
-| Surface Elevated | `#14161A` | Inner cards, active dock tabs, and controls |
-| Hairline Border | `#242730` | Crisp 1px structural dividers |
-| Text Primary | `#F4F5F7` | Headlines, active labels, and tabular clocks |
-| Text Secondary | `#8B919E` | Metadata, timestamps, and inactive states |
-| Accent | `#22C55E` | Active states, live indicators, and toggles |
-
----
-
-## Core Modules
-
-| Module | Description |
-| :--- | :--- |
-| **Agenda & Clipboard** | Interactive monthly calendar paired with a persistent checklist (`tasks_fal.json`) and a 5-item clipboard history with one-click copy. |
-| **Prayer Times & Solar Arc** | Live 5-time prayer schedule with countdown and an animated semi-circular `SolarArcWidget` tracking the sun from Fajr to Maghrib and the moon overnight. |
-| **Tools & Telemetry** | Real-time CPU and RAM utilization alongside a built-in Pomodoro focus timer (`25m`, `5m`, `Reset`). |
-| **Media Controller** | Windows media session integration for Spotify, YouTube, and browsers with transport controls and a reactive audio equalizer. |
-| **Drop Shelf** | Temporary drag-and-drop file staging area for fast transfers into WhatsApp Web, email clients, or other apps. |
-| **JARVIS Bridge** | Local socket/HTTP bridge (`fal_bridge.py`) displaying live voice assistant state and a quick text-command input. |
-| **Dojutsu Idle Mode** | Custom vector-rendered animated eyes (Eternal Mangekyo Sharingan and 6-Tomoe Rinnegan) centered cleanly in the idle pill with zero surrounding indicators. |
-| **macOS Settings Window** | Standalone `820 x 560 px` frameless window (`settings_window.py`) featuring custom macOS traffic-light controls, search filtering, and live persistence (`config_fal.json`). |
+| Surface Base | `#050A14` | Primary notch shell and dark canvas |
+| Surface Secondary | `#091120` | Sidebar navigation and recessed chrome |
+| Surface Elevated | `#0E1729` | Bento cards, task items, and active tabs |
+| Surface Keycap Top | `#15223D` | 3D tactile keycap bevel highlights |
+| Hairline Border | `#1C2D4D` | Crisp structural dividers and frame strokes |
+| Text Primary | `#F8FAFC` | Headlines, active states, tabular clocks |
+| Text Secondary | `#94A3B8` | Metadata, timestamps, inactive labels |
+| Primary Accent | `#38BDF8` | Active tabs, glow visor, audio visualizer |
+| Solar Accent | `#F59E0B` | Real-time Solar Arc orb and prayer indicator |
 
 ---
 
@@ -40,60 +63,46 @@ FAL follows a strict **Matte Carbon** interface discipline inspired by hardware 
 
 ```text
 FAL/
-├── main.py                 # Application entry point and system tray controller
-├── island_ui.py            # Dynamic Island UI, SolarArcWidget, Dojutsu renderer, and tabs
-├── settings_window.py      # Standalone macOS-style Settings window
-├── fal_bridge.py           # Local IPC bridge for JARVIS integration
-├── media_service.py        # Windows GSMTC media watcher and transport controls
-├── prayer_service.py       # Prayer schedule fetcher, city lookup, and countdown logic
-├── config_fal.json         # User preferences persistence
-├── tasks_fal.json          # Agenda checklist persistence
-├── DESIGN_SYSTEM.md        # Visual architecture specification
-├── JALANKAN_FAL.bat        # Console launcher
-├── Mulai_FAL.vbs           # Silent background launcher (pythonw)
-└── assets/                 # Reference visual assets
+├── main.py                     # Launcher orchestrating Python backend and Electron UI
+├── fal_backend.py              # Local HTTP state/action server on 127.0.0.1:5056
+├── media_service.py            # Windows GSMTC media watcher + LRCLIB timed lyrics engine
+├── prayer_service.py           # City prayer schedule lookup, Solar Arc math, countdowns
+├── fal_bridge.py               # Local IPC bridge for JARVIS assistant commands
+├── electron_ui/
+│   ├── main.js                 # Frameless 60 FPS Electron BrowserWindow & tray host
+│   ├── preload.js              # Context-isolated IPC preload bridge
+│   ├── notch.html              # Interactive Deep Navy 3D Dynamic Island UI & 3D Kitsune
+│   └── settings.html           # Standalone 960 x 620 macOS-styled Preferences window
+├── docs/
+│   ├── index.html              # GitHub Pages live interactive demo & 3D gallery
+│   └── assets/                 # Rendered 3D showcase PNG assets
+├── config_fal.json             # Persisted user preferences
+├── tasks_fal.json              # Persisted daily tasks
+├── JALANKAN_FAL.bat            # Console development launcher
+└── Mulai_FAL.vbs               # Silent background launcher via pythonw.exe
 ```
 
 ---
 
-## Requirements
+## Requirements & Running FAL
+
+### Prerequisites
 
 - **OS:** Windows 11 (x64)
-- **Python:** 3.10 or higher (tested on Python 3.12)
-- **Dependencies:**
-  - `PyQt6`
-  - `psutil`
-  - `winsdk` / `winrt` (optional, for Windows media session metadata)
+- **Python:** 3.10+ (`psutil`, optional `winsdk` for Windows media controls)
+- **Node.js:** 18+ (for `electron_ui` runtime)
 
-Install core dependencies:
+### Install & Launch
 
 ```bash
-pip install PyQt6 psutil
-```
-
----
-
-## Running FAL
-
-### Direct Launch (Development)
-
-```bash
+git clone https://github.com/faarimuhammad2502/FAL-notch.git
+cd FAL-notch
+pip install psutil winsdk
+cd electron_ui && npm install && cd ..
 python main.py
 ```
 
-### Silent Background Launch (Windows)
-
-Run `Mulai_FAL.vbs` (or enable **Start with Windows** inside the Settings window) to launch FAL silently via `pythonw.exe` without a console window.
-
----
-
-## Verification
-
-Run the automated test suite to verify UI initialization, state morphing, and settings integration:
-
-```bash
-python test_fal_suite.py
-```
+For console-free background startup on Windows 11, run `Mulai_FAL.vbs` or toggle **Start with Windows** inside the standalone **FAL Settings** window.
 
 ---
 

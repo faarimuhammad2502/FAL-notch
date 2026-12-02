@@ -16,7 +16,7 @@ from datetime import datetime, timedelta
 from PyQt6.QtCore import Qt, QTimer, QPropertyAnimation, QVariantAnimation, QRect, QRectF, QEasingCurve, pyqtSignal, QPoint, QPointF, QUrl, QMimeData
 from PyQt6.QtGui import QColor, QPainter, QPainterPath, QPen, QBrush, QFont, QRadialGradient, QLinearGradient, QDrag, QPixmap
 from PyQt6.QtWidgets import (
-    QApplication, QWidget, QLabel, QHBoxLayout, QVBoxLayout,
+    QApplication, QWidget, QLabel, QHBoxLayout, QVBoxLayout, QGraphicsOpacityEffect,
     QPushButton, QFrame, QStackedWidget, QProgressBar, QScrollArea, QLineEdit, QGridLayout
 )
 
@@ -273,87 +273,56 @@ class ClipboardSnippetItem(QFrame):
 
 
 class CircularBatteryWidget(QWidget):
-    """Buletan indikator baterai/charging animasi ala NUSA di sebelah kiri."""
+    """Indikator baterai NUSA/ReyLand: persentase + kapsul baterai horizontal bersih."""
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setFixedSize(20, 20)
+        self.setFixedSize(62, 20)
         self.percent = 100
         self.is_plugged = True
         self.spin_angle = 0
-        
-        # Animasi putaran halus saat charging (hanya aktif jika charging < 100%)
+
         self.anim_timer = QTimer(self)
         self.anim_timer.timeout.connect(self._animate_spin)
-        if self.is_plugged and self.percent < 100:
-            self.anim_timer.start(35)
 
     def update_status(self, percent: int, is_plugged: bool):
         self.percent = max(0, min(100, percent))
         self.is_plugged = is_plugged
-        should_spin = is_plugged and self.percent < 100
-        if not should_spin and self.anim_timer.isActive():
-            self.anim_timer.stop()
-            self.update()
-        elif should_spin and not self.anim_timer.isActive():
-            self.anim_timer.start(35)
+        self.update()
 
     def _animate_spin(self):
-        if self.is_plugged and self.percent < 100:
-            self.spin_angle = (self.spin_angle + 6) % 360
-            self.update()
+        pass
 
     def paintEvent(self, event):
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        
-        rect = self.rect().adjusted(1, 1, -1, -1)
-        
-        # Track Lingkaran Luar (Subtle Emerald Background Track)
-        painter.setPen(QPen(QColor(34, 197, 94, 45), 1.6))
-        painter.drawEllipse(rect)
-        
-        emerald = QColor(34, 197, 94) # #22C55E Emerald Green Persis Figma
-        
-        if self.is_plugged and self.percent >= 100:
-            # Baterai Penuh (100%): Lingkaran hijau penuh diam
-            pen = QPen(emerald, 1.8)
-            painter.setPen(pen)
-            painter.drawEllipse(rect)
-        elif self.is_plugged:
-            # Sedang Mengisi Daya (<100%): Busur hijau berputar dinamis
-            pen = QPen(emerald, 1.8)
-            pen.setCapStyle(Qt.PenCapStyle.RoundCap)
-            painter.setPen(pen)
-            
-            span_angle = int(260 * 16)
-            start_angle = int(self.spin_angle * 16)
-            painter.drawArc(rect, start_angle, span_angle)
-        else:
-            # Status busur baterai statis proporsional
-            color = emerald if self.percent > 20 else QColor(239, 68, 68)
-            pen = QPen(color, 1.8)
-            pen.setCapStyle(Qt.PenCapStyle.RoundCap)
-            painter.setPen(pen)
-            
-            start_angle = 90 * 16
-            span_angle = -int((self.percent / 100.0) * 360 * 16)
-            painter.drawArc(rect, start_angle, span_angle)
 
-        # Ikon Petir Vektor Presisi di Tengah (#22C55E Emerald Green)
-        cx, cy = self.width() / 2.0, self.height() / 2.0
-        bolt = QPainterPath()
-        bolt.moveTo(cx + 0.8, cy - 4.8)
-        bolt.lineTo(cx - 2.8, cy + 0.4)
-        bolt.lineTo(cx - 0.2, cy + 0.4)
-        bolt.lineTo(cx - 1.0, cy + 4.8)
-        bolt.lineTo(cx + 2.8, cy - 0.4)
-        bolt.lineTo(cx + 0.2, cy - 0.4)
-        bolt.closeSubpath()
+        # Left text: e.g., "79%"
+        painter.setPen(QColor("#F4F5F7"))
+        font = QFont("Segoe UI Variable Display", 9, QFont.Weight.DemiBold)
+        painter.setFont(font)
+        painter.drawText(QRectF(0, 0, 32, self.height()), Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter, f"{self.percent}%")
 
+        # Right horizontal capsule battery icon (22 x 11 px)
+        bx, by, bw, bh = 36.0, 4.5, 21.0, 11.0
+        painter.setPen(QPen(QColor("#525866"), 1.1))
+        painter.setBrush(QColor("#14161A"))
+        painter.drawRoundedRect(QRectF(bx, by, bw, bh), 3.0, 3.0)
+
+        # Battery positive terminal nub
         painter.setPen(Qt.PenStyle.NoPen)
-        bolt_color = emerald if (self.is_plugged or self.percent > 20) else QColor(239, 68, 68)
-        painter.setBrush(bolt_color)
-        painter.drawPath(bolt)
+        painter.setBrush(QColor("#525866"))
+        painter.drawRoundedRect(QRectF(bx + bw + 1.0, by + 3.2, 2.0, 4.6), 1.0, 1.0)
+
+        # Fill bar
+        fill_w = max(2.0, (bw - 3.0) * (self.percent / 100.0))
+        if self.percent <= 20 and not self.is_plugged:
+            fill_color = QColor("#DE3730")
+        elif self.is_plugged:
+            fill_color = QColor("#22C55E")
+        else:
+            fill_color = QColor("#22C55E")
+        painter.setBrush(fill_color)
+        painter.drawRoundedRect(QRectF(bx + 1.5, by + 1.5, fill_w, bh - 3.0), 1.8, 1.8)
 
 
 class ModernEqualizer(QWidget):
@@ -1471,6 +1440,8 @@ class FALIslandWindow(QWidget):
         """Membangunkan mata Sharingan & Rinnegan di notch tanpa indikator lain."""
         if self.current_state != "IDLE":
             self._morph_to("IDLE")
+        if hasattr(self, 'bar_layout'):
+            self.bar_layout.setStretch(0, 1)
         if hasattr(self, 'charging_ring'):
             self.charging_ring.setVisible(False)
         if hasattr(self, 'right_container'):
@@ -1487,6 +1458,8 @@ class FALIslandWindow(QWidget):
     def _finish_sleep_eyes(self):
         if self.current_state == "IDLE":
             self.center_stack.setCurrentIndex(0)
+            if hasattr(self, 'bar_layout'):
+                self.bar_layout.setStretch(0, 0)
             if hasattr(self, 'charging_ring'):
                 self.charging_ring.setVisible(True)
             if hasattr(self, 'right_container'):
@@ -1541,7 +1514,7 @@ class FALIslandWindow(QWidget):
         self.center_clock = QLabel(self)
         self.center_clock.setStyleSheet("""
             color: #ffffff; 
-            font-size: 16px; 
+            font-size: 13.5px; 
             font-weight: 800; 
             font-family: 'Segoe UI Variable Display', 'Segoe UI', -apple-system, sans-serif;
             letter-spacing: 0.4px;
@@ -1570,15 +1543,15 @@ class FALIslandWindow(QWidget):
         self.eq_widget = ModernEqualizer(self)
         self.eq_widget.setVisible(False)
         self.right_spacer = QWidget(self)
-        self.right_spacer.setFixedSize(20, 20) # Seimbang dengan buletan charging di kiri
+        self.right_spacer.setFixedSize(2, 20) # Seimbang dengan buletan charging di kiri
 
         self.right_layout.addWidget(self.eq_widget)
         self.right_layout.addWidget(self.right_spacer)
 
-        self.bar_layout.addWidget(self.charging_ring, alignment=Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
-        self.bar_layout.addStretch()
+        self.bar_left_stretch = self.bar_layout.addStretch(0)
         self.bar_layout.addWidget(self.center_stack, alignment=Qt.AlignmentFlag.AlignCenter)
-        self.bar_layout.addStretch()
+        self.bar_layout.addStretch(1)
+        self.bar_layout.addWidget(self.charging_ring, alignment=Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         self.bar_layout.addWidget(self.right_container, alignment=Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
 
         # -------------------------------------------------------------
@@ -2034,13 +2007,98 @@ class FALIslandWindow(QWidget):
         # --- HALAMAN 6: PENGATURAN FAL ---
         page_settings = self._build_settings_page()
 
+
+        # --- HALAMAN BARU: WATER & WELLNESS TRACKER (ReyLand Style) ---
+        page_water = QWidget()
+        layout_w = QVBoxLayout(page_water)
+        layout_w.setContentsMargins(10, 6, 10, 6)
+        layout_w.setSpacing(8)
+
+        today_str = datetime.now().strftime("%Y-%m-%d")
+        if self.config.get("water_date") != today_str:
+            self.config["water_date"] = today_str
+            self.config["water_ml"] = 0
+            FALConfigManager.save(self.config)
+
+        w_header = QHBoxLayout()
+        lbl_w_title = QLabel("Hydration & Wellness", page_water)
+        lbl_w_title.setStyleSheet("color: #F4F5F7; font-size: 11px; font-weight: 700;")
+        self.lbl_water_val = QLabel(f"{self.config.get('water_ml', 0)} / 2000 ml", page_water)
+        self.lbl_water_val.setStyleSheet("color: #22C55E; font-size: 11px; font-weight: 700;")
+        w_header.addWidget(lbl_w_title)
+        w_header.addStretch()
+        w_header.addWidget(self.lbl_water_val)
+        layout_w.addLayout(w_header)
+
+        self.water_bar = QProgressBar(page_water)
+        self.water_bar.setRange(0, 2000)
+        self.water_bar.setValue(min(2000, int(self.config.get("water_ml", 0))))
+        self.water_bar.setTextVisible(False)
+        self.water_bar.setFixedHeight(8)
+        self.water_bar.setStyleSheet("""
+            QProgressBar {
+                background: #14161A;
+                border: 1px solid #242730;
+                border-radius: 4px;
+            }
+            QProgressBar::chunk {
+                background: #22C55E;
+                border-radius: 3px;
+            }
+        """)
+        layout_w.addWidget(self.water_bar)
+
+        w_btn_row = QHBoxLayout()
+        w_btn_row.setSpacing(8)
+        w_btn_row.setAlignment(Qt.AlignmentFlag.AlignCenter)
+
+        def add_water(ml: int):
+            cur = 0 if ml == 0 else min(4000, int(self.config.get("water_ml", 0)) + ml)
+            self.config["water_ml"] = cur
+            self.config["water_date"] = datetime.now().strftime("%Y-%m-%d")
+            FALConfigManager.save(self.config)
+            self.lbl_water_val.setText(f"{cur} / 2000 ml")
+            self.water_bar.setValue(min(2000, cur))
+            HapticSoundService.get_instance().play('pop')
+
+        for lbl_b, amt in [("+ 250 ml", 250), ("+ 500 ml", 500), ("Reset", 0)]:
+            bw = QPushButton(lbl_b, page_water)
+            bw.setFixedHeight(26)
+            bw.setCursor(Qt.CursorShape.PointingHandCursor)
+            bw.setStyleSheet("""
+                QPushButton {
+                    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #232732, stop:1 #14171E);
+                    color: #F4F5F7;
+                    border-radius: 6px;
+                    border-top: 1px solid #353B49;
+                    border-left: 1px solid #242832;
+                    border-right: 1px solid #242832;
+                    border-bottom: 2px solid #050608;
+                    padding: 2px 14px;
+                    font-size: 10px;
+                    font-weight: 600;
+                }
+                QPushButton:hover {
+                    color: #22C55E;
+                }
+            """)
+            bw.clicked.connect(lambda checked=False, a=amt: add_water(a))
+            w_btn_row.addWidget(bw)
+
+        layout_w.addLayout(w_btn_row)
+        lbl_eye_tip = QLabel("20-20-20 Eye Care: Istirahatkan mata 20 detik setiap 20 menit menatap layar.", page_water)
+        lbl_eye_tip.setStyleSheet("color: #8B919E; font-size: 9.5px;")
+        lbl_eye_tip.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        layout_w.addWidget(lbl_eye_tip)
+        layout_w.addStretch()
         self.pages_stack.addWidget(page_calendar)  # Index 0
         self.pages_stack.addWidget(page_prayer)    # Index 1
-        self.pages_stack.addWidget(page_utils)     # Index 2
-        self.pages_stack.addWidget(page_media)     # Index 3
-        self.pages_stack.addWidget(page_shelf)     # Index 4
-        self.pages_stack.addWidget(page_jarvis)    # Index 5
-        self.pages_stack.addWidget(page_settings)  # Index 6
+        self.pages_stack.addWidget(page_media)     # Index 2
+        self.pages_stack.addWidget(page_utils)     # Index 3
+        self.pages_stack.addWidget(page_water)     # Index 4
+        self.pages_stack.addWidget(page_shelf)     # Index 5
+        self.pages_stack.addWidget(page_jarvis)    # Index 6
+        self.pages_stack.addWidget(page_settings)  # Index 7
 
         # Footer Row Persis Gambar Referensi: Dock di Bagian Bawah dengan Gear ⚙ Kecil
         nav_footer_row = QHBoxLayout()
@@ -2070,12 +2128,13 @@ class FALIslandWindow(QWidget):
 
         self.tab_buttons = []
         tabs_info = [
-            ("Agenda", 0),
-            ("Sholat", 1),
-            ("Tools", 2),
-            ("Media", 3),
-            ("Shelf", 4),
-            ("JARVIS", 5),
+            ("Today", 0),
+            ("Prayer", 1),
+            ("Music", 2),
+            ("Timer", 3),
+            ("Water", 4),
+            ("Shelf", 5),
+            ("JARVIS", 6),
         ]
 
         for title, idx in tabs_info:
@@ -2150,9 +2209,23 @@ class FALIslandWindow(QWidget):
         HapticSoundService.get_instance().play('pop')
         if not (0 <= index < self.pages_stack.count()):
             return
-        if index < 6:
+        if index < 7:
             self.last_active_tab = index
         self.pages_stack.setCurrentIndex(index)
+        try:
+            w_cur = self.pages_stack.currentWidget()
+            if w_cur is not None:
+                eff = QGraphicsOpacityEffect(w_cur)
+                w_cur.setGraphicsEffect(eff)
+                fade = QPropertyAnimation(eff, b"opacity", w_cur)
+                fade.setDuration(140)
+                fade.setStartValue(0.25)
+                fade.setEndValue(1.0)
+                fade.setEasingCurve(QEasingCurve.Type.OutCubic)
+                fade.finished.connect(lambda: w_cur.setGraphicsEffect(None))
+                fade.start(QPropertyAnimation.DeletionPolicy.DeleteWhenStopped)
+        except Exception:
+            pass
 
         # Highlight tombol tab utama (0..5) - Palette Anti-Slop (Obsidian #0C0F17, Accent #38BDF8)
         for i, btn in enumerate(self.tab_buttons):
@@ -2180,7 +2253,7 @@ class FALIslandWindow(QWidget):
                         border-bottom: 2px solid #050608;
                         font-size: 9.5px;
                         font-weight: 500;
-                        padding: 1px 8px;
+                        padding: 1px 6px;
                     }
                     QPushButton:hover {
                         background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #1B1F28, stop:1 #12151C);
@@ -2191,7 +2264,7 @@ class FALIslandWindow(QWidget):
 
         # Highlight tombol settings ⚙ jika sedang di index 6
         if hasattr(self, 'btn_settings'):
-            if index == 6:
+            if index == 7:
                 self.btn_settings.setStyleSheet("""
                     QPushButton {
                         background: #141A29;
@@ -2230,26 +2303,26 @@ class FALIslandWindow(QWidget):
             self.settings_win.activateWindow()
         except Exception:
             curr = self.pages_stack.currentIndex()
-            if curr == 6:
+            if curr == 7:
                 self.switch_tab(getattr(self, 'last_active_tab', 0))
             else:
                 self.last_active_tab = curr
-                self.switch_tab(6)
+                self.switch_tab(7)
 
     def _prev_page(self):
         curr = self.pages_stack.currentIndex()
-        if curr == 6:
+        if curr == 7:
             nxt = getattr(self, 'last_active_tab', 0)
         else:
-            nxt = (curr - 1) % 6
+            nxt = (curr - 1) % 7
         self.switch_tab(nxt)
 
     def _next_page(self):
         curr = self.pages_stack.currentIndex()
-        if curr == 6:
+        if curr == 7:
             nxt = getattr(self, 'last_active_tab', 0)
         else:
-            nxt = (curr + 1) % 6
+            nxt = (curr + 1) % 7
         self.switch_tab(nxt)
 
     def _toggle_focus(self):
@@ -2408,7 +2481,7 @@ class FALIslandWindow(QWidget):
             # Prioritas tab: jika ada media diputar, buka Media (index 3)
             # Jika tidak ada musik aktif, langsung tampilkan Agenda Kalender (index 0)
             if self.current_media.has_media() and self.current_media.is_playing:
-                self.switch_tab(3)
+                self.switch_tab(2)
             else:
                 self.switch_tab(0)
 
@@ -2526,7 +2599,7 @@ class FALIslandWindow(QWidget):
     def dragEnterEvent(self, event):
         if event.mimeData().hasUrls():
             event.acceptProposedAction()
-            self.switch_tab(3) # Switch ke Tab Shelf (Index 3)
+            self.switch_tab(5) # Switch ke Tab Shelf (Index 3)
             self._morph_to("EXPANDED")
             self.lbl_shelf_status.setText("Drop to Store in Shelf")
             self.lbl_shelf_detail.setText("Lepaskan file di sini...")

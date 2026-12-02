@@ -13,7 +13,7 @@
 
 A GPU-accelerated Dynamic Island desktop utility for Windows 11, powered by an **Electron 33** compositing shell and a **Python** local backend (`127.0.0.1:5056`).
 
-FAL anchors cleanly to the top-center display bezel with concave hardware ears (`244 x 38 px` idle, `560 x 274 px` expanded on cursor hover) and provides instant access to your daily agenda, clipboard history, live prayer schedule with an animated Solar Arc horizon, Windows GSMTC media playback with synced LRCLIB lyrics, hydration telemetry, drag-and-drop file staging, JARVIS AI bridge, a reactive 3D Cyber-Kitsune companion, and a standalone `960 x 620 px` macOS-styled Settings window.
+FAL anchors cleanly to the top-center display bezel with concave hardware ears (`244 x 38 px` idle, `560 x 274 px` expanded on cursor hover, or Floating Dynamic Island mode) and provides instant access to your daily agenda, clipboard history, live prayer schedule with an animated Solar Arc horizon, Windows GSMTC media playback with synced LRCLIB lyrics, hydration telemetry, drag-and-drop file staging, a reactive 3D Cyber-Kitsune companion, and a standalone macOS-styled Settings window. *(Coming Soon: JARVIS Voice Assistant integration.)*
 
 ![FAL Notch Hero with 3D Cyber-Kitsune Mascot](docs/assets/fal-hero-kitsune.png)
 
@@ -109,11 +109,23 @@ FAL/
 
 ### Prerequisites
 
-- **OS:** Windows 11 (x64)
-- **Python:** 3.10+ (`psutil`, optional `winsdk` for Windows media controls)
+- **OS:** Windows 11 (x64) *(macOS & Linux coming soon)*
+- **Python:** 3.10+ (`psutil`, `winsdk`)
 - **Node.js:** 18+ (for `electron_ui` runtime)
 
-### Install & Launch
+### Option A — Download ZIP (from Website or GitHub Button)
+
+1. Click **Download for Windows 11 (x64)** above and extract `FAL-notch-main.zip`.
+2. Open **Windows Terminal / PowerShell** inside the extracted folder:
+   ```powershell
+   pip install psutil winsdk
+   cd electron_ui
+   npm install
+   cd ..
+   python main.py
+   ```
+
+### Option B — Clone via Git
 
 ```bash
 git clone https://github.com/faarimuhammad2502/FAL-notch.git
@@ -123,7 +135,14 @@ cd electron_ui && npm install && cd ..
 python main.py
 ```
 
-For console-free background startup on Windows 11, run `Mulai_FAL.vbs` or toggle **Start with Windows** inside the standalone **FAL Settings** window.
+For console-free background startup on Windows 11, run `run_fal_silent.vbs` (or `Mulai_FAL.vbs`) or toggle **Start with Windows** inside **FAL Settings**.
+
+---
+
+## Roadmap
+
+- **Soon:** JARVIS Voice Assistant integration
+- **Planned:** macOS & Linux platform builds
 
 ---
 

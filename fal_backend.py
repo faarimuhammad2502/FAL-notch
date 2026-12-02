@@ -216,21 +216,6 @@ class FALBackendState:
 
         self.running = True
         self.media_watcher.start()
-        if self.config.get("auto_start_jarvis", False):
-            threading.Thread(target=self._maybe_start_jarvis, daemon=True).start()
-
-    def _maybe_start_jarvis(self):
-        try:
-            import subprocess
-            jarvis_py = os.path.abspath(os.path.join(FAL_DIR, "..", "JARVIS", "asisstant.py"))
-            if not os.path.exists(jarvis_py):
-                return
-            pythonw = os.path.join(os.path.dirname(sys.executable), "pythonw.exe")
-            py_exe = pythonw if os.path.exists(pythonw) else sys.executable
-            flags = 0x08000000 if sys.platform == "win32" else 0
-            subprocess.Popen([py_exe, jarvis_py], cwd=os.path.dirname(jarvis_py), creationflags=flags)
-        except Exception:
-            pass
         self.bridge_server.start()
         threading.Thread(target=self._monitor_loop, daemon=True).start()
 

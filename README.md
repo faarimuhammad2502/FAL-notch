@@ -5,11 +5,10 @@
 # FAL — Fun Assistant Land
 
 <p align="left">
-  <a href="https://faarimuhammad2502.github.io/FAL-notch/"><strong>Official Website &amp; Live Notch Demo</strong></a>
-  &nbsp;&bull;&nbsp;
-  <a href="https://github.com/faarimuhammad2502/FAL-notch/archive/refs/heads/main.zip"><strong>Download for Windows 11 (x64)</strong></a>
-  &nbsp;&bull;&nbsp;
-  <code>docs/index.html</code> &amp; <code>docs/assets/FAL-Notch-Promo.mp4</code>
+  <a href="https://github.com/faarimuhammad2502/FAL-notch/archive/refs/heads/main.zip">
+    <img src="https://img.shields.io/badge/Download_for_Windows_11_(x64)-0284C7?style=for-the-badge&logo=windows11&logoColor=white" alt="Download FAL for Windows 11 (x64)" />
+  </a>
+  <img src="https://img.shields.io/badge/macOS_%26_Linux-Coming_Soon-1E293B?style=for-the-badge" alt="macOS and Linux Coming Soon" />
 </p>
 
 A GPU-accelerated Dynamic Island desktop utility for Windows 11, powered by an **Electron 33** compositing shell and a **Python** local backend (`127.0.0.1:5056`).

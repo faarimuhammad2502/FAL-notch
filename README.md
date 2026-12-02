@@ -10,7 +10,9 @@ FAL anchors cleanly to the top-center display bezel with concave hardware ears (
 
 ## Official 3D Mascot: Cyber-Kitsune
 
-FAL features **Cyber-Kitsune**, a sculpted 3D Deep Navy cybernetic fox mascot built directly into the top bezel companion slot. Rendered with a recessed matte visor (`#03060C`) and glowing `#38BDF8` eyes, Cyber-Kitsune responds dynamically to workspace state:
+FAL features **Cyber-Kitsune**, a sculpted 3D Deep Navy cybernetic fox mascot built directly into the top bezel companion slot. Rendered with matte anodized Deep Navy armor, brushed metallic trim, glowing `#38BDF8` inner ears, and a glossy obsidian visor (`#03060C`), Cyber-Kitsune responds dynamically to workspace state:
+
+![Cyber-Kitsune 3D Mascot Render](docs/assets/kitsune-3d-mascot.jpg)
 
 - **Cursor Focus Tracking:** Eyes follow pointer movement cleanly inside the visor.
 - **Natural Blink & Breathing:** Organic idle blink cycle paired with subtle vertical hover kinematics.

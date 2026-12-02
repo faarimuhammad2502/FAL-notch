@@ -175,17 +175,10 @@
         <!-- Mode B: 3D Cyber-Kitsune Mascot Idle -->
         <div id="idle-mode-kitsune" class="hidden w-full items-center justify-between px-1">
           <span class="text-[11px] font-bold text-frost tabular">11:38</span>
-          <svg width="54" height="32" viewBox="0 0 180 160" fill="none">
-            <path d="M36 20L70 58L40 80Z" fill="#162442" stroke="#36578E" stroke-width="4" />
-            <path d="M144 20L110 58L140 80Z" fill="#162442" stroke="#36578E" stroke-width="4" />
-            <path d="M42 64C64 50 116 50 138 64L148 98L90 140L32 98Z" fill="#0B1426" stroke="#2D4A7C" stroke-width="4" />
-            <rect x="44" y="71" width="92" height="34" rx="13" fill="#03060C" stroke="#1C2D4D" stroke-width="3" />
-            <g class="kitsune-eye-group">
-              <path d="M55 83L79 88L64 96Z" fill="#38BDF8" />
-              <path d="M125 83L101 88L116 96Z" fill="#38BDF8" />
-            </g>
-          </svg>
-          <span class="text-[10px] font-mono text-cyan">KITSUNE</span>
+          <div class="w-8 h-8 rounded-lg overflow-hidden border border-cyan/60 shadow-[0_0_12px_rgba(56,189,248,0.35)] bg-navy">
+            <img src="assets/kitsune-3d-mascot.jpg" alt="3D Cyber-Kitsune" class="w-full h-full object-cover object-[50%_24%]" />
+          </div>
+          <span class="text-[10px] font-mono text-cyan">KITSUNE 3D</span>
         </div>
 
         <!-- Mode C: Dojutsu Animation (Eyes Only) -->
@@ -431,49 +424,13 @@
 
       <!-- INTERACTIVE 3D CYBER-KITSUNE MASCOT -->
       <div class="md:col-span-5 flex flex-col items-center">
-        <div class="w-full max-w-[320px] bg-gradient-to-b from-slateNavy to-abyss border border-edgeLight rounded-2xl p-6 flex flex-col items-center gap-4 shadow-2xl">
-          <svg id="kitsune-hero-svg" width="200" height="175" viewBox="0 0 180 160" fill="none">
-            <defs>
-              <linearGradient id="h-head" x1="34" y1="52" x2="146" y2="138" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#1D3561"/>
-                <stop offset="50%" stop-color="#0E1B36"/>
-                <stop offset="100%" stop-color="#050A14"/>
-              </linearGradient>
-              <linearGradient id="h-ear" x1="36" y1="22" x2="72" y2="78" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#2A4A80"/>
-                <stop offset="100%" stop-color="#0B152A"/>
-              </linearGradient>
-            </defs>
-            <!-- 3D Armor Ears -->
-            <path d="M36 20L70 58L40 80Z" fill="url(#h-ear)" stroke="#36578E" stroke-width="2"/>
-            <path d="M44 35L61 56L46 69Z" fill="#38BDF8" fill-opacity="0.32"/>
-            <path d="M144 20L110 58L140 80Z" fill="url(#h-ear)" stroke="#36578E" stroke-width="2"/>
-            <path d="M136 35L119 56L134 69Z" fill="#38BDF8" fill-opacity="0.32"/>
-
-            <!-- 3D Helmet Shell -->
-            <path d="M42 64C64 50 116 50 138 64L148 98L90 140L32 98Z" fill="url(#h-head)" stroke="#2D4A7C" stroke-width="2"/>
-            <path d="M52 60C74 52 106 52 128 60" stroke="#38BDF8" stroke-opacity="0.45" stroke-width="1.5" stroke-linecap="round"/>
-
-            <!-- Recessed Matte-Navy Visor -->
-            <rect x="44" y="71" width="92" height="34" rx="13" fill="#03060C" stroke="#1C2D4D" stroke-width="1.5"/>
-
-            <!-- Active Focus Pupils -->
-            <g id="kitsune-eyes-focus" class="kitsune-eye-group">
-              <circle id="kitsune-pupil-l" cx="67" cy="88" r="6" fill="#38BDF8"/>
-              <circle id="kitsune-pupil-r" cx="113" cy="88" r="6" fill="#38BDF8"/>
-            </g>
-            <!-- Charging Happy Arcs -->
-            <g id="kitsune-eyes-happy" class="hidden kitsune-eye-group">
-              <path d="M57 92 Q68 77 79 92" stroke="#38BDF8" stroke-width="4.2" stroke-linecap="round"/>
-              <path d="M101 92 Q112 77 123 92" stroke="#38BDF8" stroke-width="4.2" stroke-linecap="round"/>
-            </g>
-
-            <!-- Chin Crest -->
-            <path d="M84 118L96 118L90 125Z" fill="#94A3B8"/>
-          </svg>
+        <div class="w-full max-w-[320px] bg-gradient-to-b from-slateNavy to-abyss border border-edgeLight rounded-2xl p-5 flex flex-col items-center gap-4 shadow-2xl">
+          <div id="kitsune-hero-3d-wrap" class="w-56 h-56 rounded-2xl overflow-hidden border border-edgeLight bg-navy shadow-[0_16px_38px_rgba(0,0,0,0.65)] transition-transform duration-150 ease-out">
+            <img id="kitsune-hero-3d" src="assets/kitsune-3d-mascot.jpg" alt="Cyber-Kitsune 3D Mascot" class="w-full h-full object-cover object-[50%_22%]" />
+          </div>
           <div class="text-center space-y-2">
             <div class="text-xs font-bold text-frost">Cyber-Kitsune &mdash; FAL Official 3D Mascot</div>
-            <div class="text-[11px] text-muted">Move cursor to track focus, or toggle charging mood.</div>
+            <div class="text-[11px] text-muted">Move cursor for 3D tilt, or toggle charging aura.</div>
             <button onclick="toggleKitsuneMood()" id="kitsune-mood-btn" class="keycap px-3 py-1 text-[10px] font-mono text-cyan">
               Mood: Active Focus
             </button>
@@ -714,8 +671,13 @@
     let kitsuneHappy = false;
     function toggleKitsuneMood() {
       kitsuneHappy = !kitsuneHappy;
-      document.getElementById('kitsune-eyes-focus').classList.toggle('hidden', kitsuneHappy);
-      document.getElementById('kitsune-eyes-happy').classList.toggle('hidden', !kitsuneHappy);
+      const wrap = document.getElementById('kitsune-hero-3d-wrap');
+      if (wrap) {
+        wrap.style.borderColor = kitsuneHappy ? '#38BDF8' : '#243963';
+        wrap.style.boxShadow = kitsuneHappy
+          ? '0 0 28px rgba(56, 189, 248, 0.35)'
+          : '0 16px 38px rgba(0, 0, 0, 0.65)';
+      }
       document.getElementById('kitsune-mood-btn').textContent = kitsuneHappy ? 'Mood: Charging Happy' : 'Mood: Active Focus';
     }
 
@@ -836,17 +798,14 @@
     setInterval(updateClock, 15000);
 
     document.addEventListener('mousemove', (e) => {
-      const svg = document.getElementById('kitsune-hero-svg');
-      if (!svg || kitsuneHappy) return;
-      const rect = svg.getBoundingClientRect();
+      const wrap = document.getElementById('kitsune-hero-3d-wrap');
+      if (!wrap) return;
+      const rect = wrap.getBoundingClientRect();
       const cx = rect.left + rect.width / 2;
       const cy = rect.top + rect.height / 2;
-      const dx = Math.max(-4.5, Math.min(4.5, (e.clientX - cx) / 80));
-      const dy = Math.max(-3.0, Math.min(3.0, (e.clientY - cy) / 80));
-      document.getElementById('kitsune-pupil-l').setAttribute('cx', 67 + dx);
-      document.getElementById('kitsune-pupil-l').setAttribute('cy', 88 + dy);
-      document.getElementById('kitsune-pupil-r').setAttribute('cx', 113 + dx);
-      document.getElementById('kitsune-pupil-r').setAttribute('cy', 88 + dy);
+      const rx = Math.max(-8, Math.min(8, (cy - e.clientY) / 45));
+      const ry = Math.max(-8, Math.min(8, (e.clientX - cx) / 45));
+      wrap.style.transform = `perspective(700px) rotateX(${rx}deg) rotateY(${ry}deg)`;
     });
   </script>
 </body>

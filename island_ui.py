@@ -1125,8 +1125,8 @@ class FALIslandWindow(QWidget):
         self.w_media = 380
         self.h_media = 36
 
-        self.w_expanded = 540
-        self.h_expanded = 250
+        self.w_expanded = 600
+        self.h_expanded = 256
 
         # Memuat Pengaturan Lokal FAL
         self.config = FALConfigManager.load()
@@ -1158,16 +1158,21 @@ class FALIslandWindow(QWidget):
         self.corner_radius = 20
 
         # Animation Setup (Smooth Centered Downward Expansion — Zero Sideways Glitch)
+        self._pad_x = 18  # Transparent padding for concave top ears & 3D drop shadow
+        self._pad_b = 14  # Bottom shadow padding
+        self._anim_w = float(self.w_idle)
+        self._anim_h = float(self.h_idle)
         self._anim_start_w = self.w_idle
         self._anim_start_h = self.h_idle
         self._anim_end_w = self.w_idle
         self._anim_end_h = self.h_idle
         self.anim = QVariantAnimation(self)
         self.anim.setEasingCurve(QEasingCurve.Type.OutQuart)
-        self.anim.setDuration(220)
+        self.anim.setDuration(240)
         self.anim.setStartValue(0.0)
         self.anim.setEndValue(1.0)
         self.anim.valueChanged.connect(self._on_morph_tick)
+        self.anim.finished.connect(self._on_morph_finished)
 
         # Hover Leave Grace Timer (100ms anti-flicker ala ReyLand/NUSA)
         self._hover_leave_timer = QTimer(self)
@@ -1497,7 +1502,7 @@ class FALIslandWindow(QWidget):
 
     def _init_ui(self):
         self.main_layout = QVBoxLayout(self)
-        self.main_layout.setContentsMargins(0, 0, 0, 0)
+        self.main_layout.setContentsMargins(18, 0, 18, 14)
         self.main_layout.setAlignment(Qt.AlignmentFlag.AlignTop)
 
         # -------------------------------------------------------------
@@ -2094,7 +2099,8 @@ class FALIslandWindow(QWidget):
             w_btn_row.addWidget(bw)
 
         layout_w.addLayout(w_btn_row)
-        lbl_eye_tip = QLabel("20-20-20 Eye Care: Istirahatkan mata 20 detik setiap 20 menit menatap layar.", page_water)
+        lbl_eye_tip = QLabel("20-20-20 Eye Care: Istirahatkan mata 20 detik setiap 20 menit.", page_water)
+        lbl_eye_tip.setWordWrap(True)
         lbl_eye_tip.setStyleSheet("color: #8B919E; font-size: 9.5px;")
         lbl_eye_tip.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout_w.addWidget(lbl_eye_tip)
@@ -2244,9 +2250,9 @@ class FALIslandWindow(QWidget):
                         color: #22C55E;
                         border-radius: 5px;
                         border: 1.2px solid #22C55E;
-                        font-size: 9.5px;
+                        font-size: 9px;
                         font-weight: 700;
-                        padding: 1px 6px;
+                        padding: 1px 5px;
                     }
                 """)
             else:
@@ -2259,9 +2265,9 @@ class FALIslandWindow(QWidget):
                         border-left: 1px solid #171A21;
                         border-right: 1px solid #171A21;
                         border-bottom: 2px solid #050608;
-                        font-size: 9.5px;
+                        font-size: 9px;
                         font-weight: 500;
-                        padding: 1px 6px;
+                        padding: 1px 5px;
                     }
                     QPushButton:hover {
                         background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #1B1F28, stop:1 #12151C);
@@ -2419,39 +2425,81 @@ class FALIslandWindow(QWidget):
             self.jarvis_glow_pulse = (self.jarvis_glow_pulse + 10) % 255
             self.update()
 
+    def _notch_path(self, cx: float, nw: float, nh: float) -> QPainterPath:
+        """Builds an organic MacBook/ReyLand/NUSA notch with concave top ears & rounded bottom."""
+        ear = 8.0
+        r = min(18.0 if nh < 90 else 22.0, nh * 0.46)
+        x0 = cx - nw / 2.0
+        x1 = cx + nw / 2.0
+
+        path = QPainterPath()
+        path.moveTo(x0 - ear, 0.0)
+        # Left concave ear sweeping down into left wall
+        path.cubicTo(QPointF(x0 - 1.0, 0.0), QPointF(x0, 2.0), QPointF(x0, ear))
+        path.lineTo(x0, nh - r)
+        # Bottom-left curve
+        path.quadTo(QPointF(x0, nh), QPointF(x0 + r, nh))
+        path.lineTo(x1 - r, nh)
+        # Bottom-right curve
+        path.quadTo(QPointF(x1, nh), QPointF(x1, nh - r))
+        path.lineTo(x1, ear)
+        # Right concave ear sweeping out to top bezel
+        path.cubicTo(QPointF(x1, 2.0), QPointF(x1 + 1.0, 0.0), QPointF(x1 + ear, 0.0))
+        path.closeSubpath()
+        return path
+
     def paintEvent(self, event):
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
 
-        w = float(self.width())
-        h = float(self.height())
-        r = float(min(18 if self.current_state != "EXPANDED" else 22, h * 0.45))
+        cx = float(self.width()) / 2.0
+        nw = float(self._anim_w)
+        nh = float(self._anim_h)
 
-        # True MacBook Top-Bezel Notch Shape (Top edge flush flat at y=0, ONLY bottom corners rounded)
-        path = QPainterPath()
-        path.moveTo(0.0, 0.0)
-        path.lineTo(w, 0.0)
-        path.lineTo(w, h - r)
-        path.quadTo(QPointF(w, h), QPointF(w - r, h))
-        path.lineTo(r, h)
-        path.quadTo(QPointF(0.0, h), QPointF(0.0, h - r))
-        path.closeSubpath()
+        # 1. Multi-layer 3D Ambient + Key Drop Shadow (gives physical floating 3D depth)
+        for offset_y, spread, alpha in [(4.0, 4.0, 32), (2.5, 2.5, 48), (1.0, 1.0, 65)]:
+            sh_path = self._notch_path(cx, nw + spread * 2, nh + offset_y)
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(QColor(0, 0, 0, alpha))
+            painter.drawPath(sh_path)
 
-        # Pure Pitch Black (#000000) with ZERO colored border
+        # 2. Pure Pitch Black Core + Subtle 3D Top-to-Bottom Depth Shading
+        notch_path = self._notch_path(cx, nw, nh)
+        body_grad = QLinearGradient(0.0, 0.0, 0.0, nh)
+        body_grad.setColorAt(0.0, QColor(0, 0, 0, 255))
+        body_grad.setColorAt(0.75, QColor(4, 5, 8, 255))
+        body_grad.setColorAt(1.0, QColor(11, 13, 18, 255))
         painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(QColor(0, 0, 0, 255))
-        painter.drawPath(path)
+        painter.setBrush(body_grad)
+        painter.drawPath(notch_path)
+
+        # 3. Ultra-subtle 3D Machined Rim Highlight (bottom edge specular sheen, zero colored border)
+        rim_grad = QLinearGradient(0.0, 0.0, 0.0, nh)
+        rim_grad.setColorAt(0.0, QColor(255, 255, 255, 0))
+        rim_grad.setColorAt(0.65, QColor(255, 255, 255, 14))
+        rim_grad.setColorAt(1.0, QColor(255, 255, 255, 34))
+        painter.setPen(QPen(QBrush(rim_grad), 1.0))
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        painter.drawPath(notch_path)
 
     def _on_morph_tick(self, progress):
         t = float(progress)
-        curr_w = int(self._anim_start_w + (self._anim_end_w - self._anim_start_w) * t)
-        curr_h = int(self._anim_start_h + (self._anim_end_h - self._anim_start_h) * t)
-        curr_x = (self.screen_width - curr_w) // 2
-        self.setGeometry(curr_x, 0, curr_w, curr_h)
+        self._anim_w = self._anim_start_w + (self._anim_end_w - self._anim_start_w) * t
+        self._anim_h = self._anim_start_h + (self._anim_end_h - self._anim_start_h) * t
         if self.current_state == "EXPANDED" and hasattr(self, '_exp_opacity'):
-            op = max(0.0, min(1.0, (t - 0.2) / 0.8))
+            op = max(0.0, min(1.0, (t - 0.18) / 0.82))
             self._exp_opacity.setOpacity(op)
         self.update()
+
+    def _on_morph_finished(self):
+        # Shrink transparent HWND cleanly after collapse so clicks outside pass through
+        if self.current_state != "EXPANDED":
+            win_w = int(self._anim_end_w) + self._pad_x * 2
+            win_h = int(self._anim_end_h) + self._pad_b
+            win_x = (self.screen_width - win_w) // 2
+            self.setFixedSize(win_w, win_h)
+            self.move(win_x, 0)
+            self.update()
 
     def enterEvent(self, event):
         if hasattr(self, '_hover_leave_timer'):
@@ -2546,10 +2594,19 @@ class FALIslandWindow(QWidget):
         self.pages_stack.setMinimumSize(0, 0)
 
         self.anim.stop()
-        self._anim_start_w = max(self.w_idle, self.width())
-        self._anim_start_h = max(self.h_idle, self.height())
-        self._anim_end_w = w
-        self._anim_end_h = h
+        self._anim_start_w = self._anim_w
+        self._anim_start_h = self._anim_h
+        self._anim_end_w = float(w)
+        self._anim_end_h = float(h)
+
+        # Size HWND ONCE to the max bounding box of start/end so animation runs at locked 60 FPS!
+        max_w = int(max(self._anim_start_w, self._anim_end_w)) + self._pad_x * 2
+        max_h = int(max(self._anim_start_h, self._anim_end_h)) + self._pad_b
+        win_x = (self.screen_width - max_w) // 2
+        self.setFixedSize(max_w, max_h)
+        self.move(win_x, 0)
+
+        self.anim.setDuration(240 if target_state == "EXPANDED" else 180)
         self.anim.setStartValue(0.0)
         self.anim.setEndValue(1.0)
         self.anim.start()

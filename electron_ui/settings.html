@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>FAL Settings</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      font-family: 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
+      color: #F8FAFC;
+      overflow: hidden;
+    }
+    .win-shell {
+      width: 100%;
+      height: 100%;
+      background: #050A14;
+      border: 1.2px solid #1C2D4D;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* macOS Draggable Titlebar */
+    .titlebar {
+      height: 44px;
+      background: #091120;
+      border-bottom: 1px solid #1C2D4D;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      -webkit-app-region: drag;
+      flex-shrink: 0;
+    }
+    .tl-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      -webkit-app-region: no-drag;
+    }
+    .tl {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      font-weight: 900;
+      color: transparent;
+      transition: color 100ms ease, filter 100ms ease;
+    }
+    .tl:hover { color: rgba(20, 10, 10, 0.85); filter: brightness(1.08); }
+    .tl-close { background: #FF5F56; }
+    .tl-min { background: #FFBD2E; }
+    .tl-max { background: #27C93F; }
+
+    .tb-btn {
+      -webkit-app-region: no-drag;
+      background: linear-gradient(180deg, #15223D 0%, #0E1729 100%);
+      border-top: 1px solid #243963;
+      border-bottom: 2px solid #03060C;
+      border-left: 1px solid #1C2D4D;
+      border-right: 1px solid #1C2D4D;
+      border-radius: 6px;
+      color: #F8FAFC;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 12px;
+      cursor: pointer;
+    }
+    .tb-btn:hover { color: #38BDF8; }
+
+    /* Split Body */
+    .body {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 240px;
+      background: #091120;
+      border-right: 1px solid #1C2D4D;
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-badge {
+      width: 34px; height: 34px; border-radius: 9px;
+      background: #0E1729; border: 1px solid #243963;
+      color: #38BDF8; font-weight: 800; font-size: 11px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .search-box {
+      height: 34px;
+      background: #050A14;
+      border: 1px solid #1C2D4D;
+      border-radius: 7px;
+      color: #F8FAFC;
+      padding: 0 11px;
+      font-size: 13px;
+      outline: none;
+      user-select: text;
+    }
+    .search-box:focus { border-color: #38BDF8; }
+
+    .nav-scroll { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; }
+    .nav-scroll::-webkit-scrollbar, .content::-webkit-scrollbar { width: 5px; }
+    .nav-scroll::-webkit-scrollbar-thumb, .content::-webkit-scrollbar-thumb { background: #1C2D4D; border-radius: 3px; }
+
+    .nav-cat {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #64748B;
+      letter-spacing: 0.7px;
+      margin: 10px 0 3px 6px;
+    }
+    .nav-item {
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: #94A3B8;
+      font-size: 13px;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+    }
+    .nav-item:hover { background: #0E1729; color: #F8FAFC; }
+    .nav-item.active {
+      background: linear-gradient(180deg, #15223D 0%, #0E1729 100%);
+      border-top: 1px solid #243963;
+      border-left: 2.5px solid #38BDF8;
+      border-bottom: 2px solid #03060C;
+      color: #38BDF8;
+      font-weight: 700;
+    }
+
+    /* Content */
+    .content {
+      flex: 1;
+      padding: 24px 28px;
+      overflow-y: auto;
+    }
+    .sec-page { display: none; flex-direction: column; gap: 12px; }
+    .sec-page.active { display: flex; }
+
+    .sec-title { font-size: 22px; font-weight: 700; color: #F8FAFC; }
+    .sec-sub { font-size: 13px; color: #94A3B8; margin-bottom: 8px; }
+
+    .card {
+      background: #0E1729;
+      border: 1px solid #1C2D4D;
+      border-radius: 10px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .card-title { font-size: 14px; font-weight: 600; color: #F8FAFC; }
+    .card-desc { font-size: 12px; color: #94A3B8; margin-top: 2px; }
+
+    .seg-group { display: flex; gap: 6px; flex-shrink: 0; }
+    .seg-btn {
+      background: #050A14;
+      border: 1px solid #1C2D4D;
+      border-radius: 6px;
+      color: #94A3B8;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .seg-btn:hover { color: #F8FAFC; border-color: #243963; }
+    .seg-btn.active { background: #38BDF8; color: #050A14; border-color: #38BDF8; font-weight: 700; }
+
+    .toggle {
+      width: 44px; height: 24px; border-radius: 12px;
+      background: #050A14; border: 1.2px solid #243963;
+      padding: 3px; cursor: pointer; position: relative; flex-shrink: 0;
+      transition: background 150ms ease, border-color 150ms ease;
+    }
+    .toggle.on { background: #38BDF8; border-color: #38BDF8; }
+    .toggle-knob {
+      width: 16px; height: 16px; border-radius: 8px;
+      background: #94A3B8;
+      transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), background 150ms ease;
+    }
+    .toggle.on .toggle-knob { transform: translateX(20px); background: #050A14; }
+  </style>
+</head>
+<body>
+  <div class="win-shell">
+    <!-- Custom macOS Titlebar -->
+    <div class="titlebar">
+      <div class="tl-group">
+        <button class="tl tl-close" onclick="window.falAPI.winControl('close')" title="Tutup">&times;</button>
+        <button class="tl tl-min" onclick="window.falAPI.winControl('minimize')" title="Perkecil">&minus;</button>
+        <button class="tl tl-max" onclick="window.falAPI.winControl('maximize')" title="Perbesar">+</button>
+        <span style="margin-left:10px; font-size:13px; color:#94A3B8; font-weight:600;">FAL Settings</span>
+      </div>
+      <button class="tb-btn" onclick="window.falAPI.restartFAL()">Restart FAL</button>
+    </div>
+
+    <div class="body">
+      <div class="sidebar">
+        <div class="brand">
+          <div class="brand-badge">FAL</div>
+          <div>
+            <div style="font-size:14px; font-weight:700;">FAL Island</div>
+            <div style="font-size:11px; color:#94A3B8;">Version 2.1.0 &bull; GPU</div>
+          </div>
+        </div>
+        <input id="sb-search" class="search-box" type="text" placeholder="Search settings..." oninput="filterSidebar(this.value)" />
+        <div class="nav-scroll">
+          <div class="nav-cat">BASICS</div>
+          <button class="nav-item active" onclick="showPage(0, this)">General</button>
+          <button class="nav-item" onclick="showPage(1, this)">About</button>
+          <div class="nav-cat">ISLAND</div>
+          <button class="nav-item" onclick="showPage(2, this)">Appearance &amp; Behavior</button>
+          <button class="nav-item" onclick="showPage(3, this)">Mascot &amp; Dojutsu</button>
+          <div class="nav-cat">FEATURES</div>
+          <button class="nav-item" onclick="showPage(4, this)">Music &amp; Lyrics</button>
+          <button class="nav-item" onclick="showPage(5, this)">Prayer &amp; Solar Arc</button>
+          <button class="nav-item" onclick="showPage(6, this)">Notifications &amp; OSD</button>
+          <button class="nav-item" onclick="showPage(7, this)">Wellness &amp; Timer</button>
+          <button class="nav-item" onclick="showPage(8, this)">System &amp; Power</button>
+        </div>
+      </div>
+
+      <div class="content">
+        <!-- 0: GENERAL -->
+        <div data-page="0" class="sec-page active">
+          <div class="sec-title">General</div>
+          <div class="sec-sub">Bahasa, startup Windows, dan audio feedback sistem.</div>
+          <div class="card">
+            <div><div class="card-title">Language / Bahasa</div><div class="card-desc">Pilih bahasa tampilan antarmuka FAL.</div></div>
+            <div class="seg-group">
+              <button class="seg-btn" data-cfg="language" data-val="Indonesia" onclick="setCfg('language','Indonesia')">Bahasa Indonesia</button>
+              <button class="seg-btn" data-cfg="language" data-val="English" onclick="setCfg('language','English')">English</button>
+            </div>
+          </div>
+          <div class="card">
+            <div><div class="card-title">Start with Windows</div><div class="card-desc">Otomatis jalankan FAL secara senyap saat Windows 11 menyala.</div></div>
+            <button id="tog-startup" class="toggle" onclick="toggleStartup()"><div class="toggle-knob"></div></button>
+          </div>
+          <div class="card">
+            <div><div class="card-title">Audio Haptic SFX</div><div class="card-desc">Efek suara lembut saat berpindah menu dan notifikasi.</div></div>
+            <button class="toggle" data-tog="sfx_enabled" onclick="toggleCfg('sfx_enabled')"><div class="toggle-knob"></div></button>
+          </div>
+        </div>
+
+        <!-- 1: ABOUT -->
+        <div data-page="1" class="sec-page">
+          <div class="sec-title">About FAL</div>
+          <div class="sec-sub">Fun Assistant Land — GPU-Accelerated Dynamic Island untuk Windows 11.</div>
+          <div class="card">
+            <div><div class="card-title">FAL Notch v2.1.0</div><div class="card-desc">Dibangun oleh Muhammad Faari Akbar &amp; EV (SYSTEM JF).</div></div>
+            <span class="seg-btn active">Stable</span>
+          </div>
+        </div>
+
+        <!-- 2: APPEARANCE & BEHAVIOR -->
+        <div data-page="2" class="sec-page">
+          <div class="sec-title">Appearance &amp; Behavior</div>
+          <div class="sec-sub">Fullscreen autohide, scroll volume di notch, dan daftar hitam game.</div>
+          <div class="card">
+            <div><div class="card-title">Hide in Fullscreen / Games</div><div class="card-desc">Sembunyikan notch otomatis saat video layar penuh atau game aktif.</div></div>
+            <button class="toggle" data-tog="fullscreen_autohide" onclick="toggleCfg('fullscreen_autohide')"><div class="toggle-knob"></div></button>
+          </div>
+          <div class="card">
+            <div><div class="card-title">Mouse Wheel on Notch</div><div class="card-desc">Putar roda mouse di atas notch untuk mengatur volume Windows.</div></div>
+            <div class="seg-group">
+              <button class="seg-btn" data-cfg="scroll_action" data-val="Volume" onclick="setCfg('scroll_action','Volume')">Adjust Volume</button>
+              <button class="seg-btn" data-cfg="scroll_action" data-val="None" onclick="setCfg('scroll_action','None')">Disabled</button>
+            </div>
+          </div>
+          <div class="card">
+            <div><div class="card-title">Game Blacklist</div><div class="card-desc">Daftar aplikasi yang menonaktifkan interaksi notch.</div></div>
+            <input id="inp-blacklist" type="text" class="search-box" style="width:210px;" onchange="setCfg('blacklist', this.value.split(',').map(x=>x.trim()).filter(Boolean))" />
+          </div>
+        </div>
+
+        <!-- 3: MASCOT & DOJUTSU -->
+        <div data-page="3" class="sec-page">
+          <div class="sec-title">Mascot &amp; Dojutsu</div>
+          <div class="sec-sub">Pilih karakter animasi di tengah notch hitam polos dan mood baterai.</div>
+          <div class="card">
+            <div><div class="card-title">Idle Companion Mode</div><div class="card-desc">Ganti antara animasi Sharingan &amp; Rinnegan atau Maskot 3D Cyber-Kitsune.</div></div>
+            <div class="seg-group">
+              <button class="seg-btn" data-cfg="idle_anim_mode" data-val="dojutsu" onclick="setCfg('idle_anim_mode','dojutsu'); testAnim('dojutsu')">Sharingan</button>
+              <button class="seg-btn" data-cfg="idle_anim_mode" data-val="kitsune" onclick="setCfg('idle_anim_mode','kitsune'); testAnim('kitsune')">Kitsune 3D</button>
+              <button class="seg-btn" data-cfg="idle_anim_mode" data-val="off" onclick="setCfg('idle_anim_mode','off')">Mati</button>
+            </div>
+          </div>
+          <div class="card">
+            <div><div class="card-title">Siklus Animasi Otomatis</div><div class="card-desc">Jarak waktu kemunculan animasi secara otomatis.</div></div>
+            <div class="seg-group">
+              <button class="seg-btn" data-cfg="eye_cycle_minutes" data-val="15" onclick="setCfg('eye_cycle_minutes',15)">15m</button>
+              <button class="seg-btn" data-cfg="eye_cycle_minutes" data-val="30" onclick="setCfg('eye_cycle_minutes',30)">30m</button>
+              <button class="seg-btn" data-cfg="eye_cycle_minutes" data-val="45" onclick="setCfg('eye_cycle_minutes',45)">45m</button>
+              <button class="seg-btn" data-cfg="eye_cycle_minutes" data-val="0" onclick="setCfg('eye_cycle_minutes',0)">Mati</button>
+            </div>
+          </div>
+          <div class="card">
+            <div><div class="card-title">Kitsune Battery Moods</div><div class="card-desc">Mata Kitsune tersenyum (^ ^) saat laptop sedang mengisi daya.</div></div>
+            <button class="toggle" data-tog="battery_moods" onclick="toggleCfg('battery_moods')"><div class="toggle-knob"></div></button>
+          </div>
+        </div>
+
+        <!-- 4: MUSIC & LYRICS -->
+        <div data-page="4" class="sec-page">
+          <div class="sec-title">Music &amp; Lyrics</div>
+          <div class="sec-sub">Integrasi Spotify/YouTube Windows dan sinkronisasi lirik LRCLIB.</div>
+          <div class="card">
+            <div><div class="card-title">Auto-Show on Play</div><div class="card-desc">Tampilkan bar lagu otomatis di notch saat musik diputar.</div></div>
+            <button class="toggle" data-tog="music_auto_show" onclick="toggleCfg('music_auto_show')"><div class="toggle-knob"></div></button>
+          </div>
+          <div class="card">
+            <div><div class="card-title">Lyrics Sync Offset</div><div class="card-desc">Atur kecepatan/delay lirik secara langsung.</div></div>
+            <div class="seg-group" style="align-items:center;">
+              <button class="seg-btn" onclick="action({action:'lyrics_offset', delta:-0.5})">-0.5s</button>
+              <span id="set-lyr-off" style="color:#38BDF8;font-weight:700;padding:0 6px;">+0.0s</span>
+              <button class="seg-btn" onclick="action({action:'lyrics_offset', delta:0.5})">+0.5s</button>
+              <button class="seg-btn" onclick="action({action:'lyrics_offset', reset:true})">Reset</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5: PRAYER & SOLAR ARC -->
+        <div data-page="5" class="sec-page">
+          <div class="sec-title">Prayer &amp; Solar Arc</div>
+          <div class="sec-sub">Pengingat waktu sholat otomatis dan jeda musik saat adzan.</div>
+          <div class="card">
+            <div><div class="card-title">Notifikasi Waktu Sholat</div><div class="card-desc">Munculkan banner pengingat saat waktu sholat tiba.</div></div>
+            <button class="toggle" data-tog="prayer_alert_enabled" onclick="toggleCfg('prayer_alert_enabled')"><div class="toggle-knob"></div></button>
+          </div>
+          <div class="card">
+            <div><div class="card-title">Pause Music on Adzan</div><div class="card-desc">Jeda pemutaran musik otomatis ketika masuk waktu sholat.</div></div>
+            <button class="toggle" data-tog="pause_music_adzan" onclick="toggleCfg('pause_music_adzan')"><div class="toggle-knob"></div></button>
+          </div>
+          <div class="card">
+            <div><div class="card-title">Sinkronisasi Lokasi Kota</div><div class="card-desc">Perbarui jadwal sholat &amp; posisi Solar Arc sesuai kota terkini.</div></div>
+            <button class="seg-btn active" onclick="action({action:'prayer_refresh'})">Refresh Lokasi</button>
+          </div>
+        </div>
+
+        <!-- 6: NOTIFICATIONS & OSD -->
+        <div data-page="6" class="sec-page">
+          <div class="sec-title">Notifications &amp; OSD</div>
+          <div class="sec-sub">Tampilan indikator Caps Lock &amp; Volume HUD di notch atas.</div>
+          <div class="card">
+            <div><div class="card-title">Caps Lock HUD</div><div class="card-desc">Tampilkan status Caps Lock ON/OFF di notch.</div></div>
+            <button class="toggle" data-tog="caps_hud_enabled" onclick="toggleCfg('caps_hud_enabled')"><div class="toggle-knob"></div></button>
+          </div>
+          <div class="card">
+            <div><div class="card-title">Volume HUD</div><div class="card-desc">Tampilkan perubahan volume sistem secara halus di notch.</div></div>
+            <button class="toggle" data-tog="volume_hud_enabled" onclick="toggleCfg('volume_hud_enabled')"><div class="toggle-knob"></div></button>
+          </div>
+        </div>
+
+        <!-- 7: WELLNESS & TIMER -->
+        <div data-page="7" class="sec-page">
+          <div class="sec-title">Wellness &amp; Timer</div>
+          <div class="sec-sub">Target hidrasi harian dan pengingat istirahat mata 20-20-20.</div>
+          <div class="card">
+            <div><div class="card-title">Target Minum Harian</div><div class="card-desc">Target hidrasi harian yang ditampilkan pada tab Water.</div></div>
+            <div class="seg-group">
+              <button class="seg-btn" data-cfg="water_target_ml" data-val="1500" onclick="setCfg('water_target_ml',1500)">1.5 L</button>
+              <button class="seg-btn" data-cfg="water_target_ml" data-val="2000" onclick="setCfg('water_target_ml',2000)">2.0 L</button>
+              <button class="seg-btn" data-cfg="water_target_ml" data-val="2500" onclick="setCfg('water_target_ml',2500)">2.5 L</button>
+            </div>
+          </div>
+          <div class="card">
+            <div><div class="card-title">20-20-20 Eye Care</div><div class="card-desc">Interval pengingat mengistirahatkan mata dari layar.</div></div>
+            <div class="seg-group">
+              <button class="seg-btn" data-cfg="eye_break_minutes" data-val="20" onclick="setCfg('eye_break_minutes',20)">20m</button>
+              <button class="seg-btn" data-cfg="eye_break_minutes" data-val="30" onclick="setCfg('eye_break_minutes',30)">30m</button>
+              <button class="seg-btn" data-cfg="eye_break_minutes" data-val="0" onclick="setCfg('eye_break_minutes',0)">Mati</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 8: SYSTEM & POWER -->
+        <div data-page="8" class="sec-page">
+          <div class="sec-title">System &amp; Power</div>
+          <div class="sec-sub">Muat ulang atau hentikan layanan FAL Dynamic Island.</div>
+          <div class="card">
+            <div><div class="card-title">Restart FAL</div><div class="card-desc">Segarkan UI GPU notch dan seluruh layanan latar belakang.</div></div>
+            <button class="tb-btn" onclick="window.falAPI.restartFAL()">Muat Ulang FAL</button>
+          </div>
+          <div class="card">
+            <div><div class="card-title">Matikan FAL</div><div class="card-desc">Keluar sepenuhnya dari aplikasi FAL Dynamic Island.</div></div>
+            <button class="seg-btn" style="color:#DE3730;border-color:rgba(222,55,48,0.4);" onclick="window.falAPI.quitFAL()">Tutup FAL</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let curState = null;
+
+    function showPage(idx, btn) {
+      document.querySelectorAll('.sec-page').forEach(p => p.classList.toggle('active', Number(p.dataset.page) === idx));
+      document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+    }
+
+    function filterSidebar(q) {
+      const low = q.trim().toLowerCase();
+      document.querySelectorAll('.nav-item').forEach(b => {
+        b.style.display = (!low || b.textContent.toLowerCase().includes(low)) ? 'block' : 'none';
+      });
+    }
+
+    async function action(payload) {
+      const res = await fetch('http://127.0.0.1:5056/api/action', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (data.state) renderState(data.state);
+    }
+
+    function setCfg(key, val) {
+      action({ action: 'config_update', updates: { [key]: val } });
+    }
+    function toggleCfg(key) {
+      if (!curState) return;
+      setCfg(key, !curState.config[key]);
+    }
+    function toggleStartup() {
+      if (!curState) return;
+      action({ action: 'startup_toggle', enable: !curState.startup_enabled });
+    }
+    function testAnim(mode) {
+      action({ action: 'awaken_anim', mode, duration: 25 });
+    }
+
+    function renderState(st) {
+      curState = st;
+      document.getElementById('tog-startup').classList.toggle('on', Boolean(st.startup_enabled));
+      document.querySelectorAll('[data-tog]').forEach(el => {
+        el.classList.toggle('on', Boolean(st.config[el.dataset.tog]));
+      });
+      document.querySelectorAll('[data-cfg]').forEach(el => {
+        const cur = String(st.config[el.dataset.cfg]);
+        el.classList.toggle('active', cur === String(el.dataset.val));
+      });
+      const off = Number(st.config.lyrics_offset || 0);
+      document.getElementById('set-lyr-off').textContent = `${off >= 0 ? '+' : ''}${off.toFixed(1)}s`;
+      const bl = document.getElementById('inp-blacklist');
+      if (document.activeElement !== bl && Array.isArray(st.config.blacklist)) {
+        bl.value = st.config.blacklist.join(', ');
+      }
+    }
+
+    fetch('http://127.0.0.1:5056/api/state').then(r => r.json()).then(renderState).catch(() => {});
+  </script>
+</body>
+</html>

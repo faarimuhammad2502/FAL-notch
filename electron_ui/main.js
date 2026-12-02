@@ -1,0 +1,198 @@
+const { app, BrowserWindow, ipcMain, screen, Tray, Menu, nativeImage } = require('electron');
+const path = require('path');
+const fs = require('fs');
+const http = require('http');
+const { spawn } = require('child_process');
+
+app.commandLine.appendSwitch('no-sandbox');
+
+const FAL_DIR = path.resolve(__dirname, '..');
+let notchWin = null;
+let settingsWin = null;
+let tray = null;
+let backendProc = null;
+
+function isBackendAlive() {
+  return new Promise((resolve) => {
+    const req = http.get('http://127.0.0.1:5056/api/health', (res) => {
+      resolve(res.statusCode === 200);
+    });
+    req.on('error', () => resolve(false));
+    req.setTimeout(500, () => {
+      req.destroy();
+      resolve(false);
+    });
+  });
+}
+
+async function ensureBackend() {
+  if (await isBackendAlive()) return;
+  const pythonw = 'C:\\Users\\Faari\\AppData\\Local\\Programs\\Python\\Python312\\pythonw.exe';
+  const pyExe = fs.existsSync(pythonw) ? pythonw : 'python';
+  const scriptPath = path.join(FAL_DIR, 'fal_backend.py');
+  backendProc = spawn(pyExe, [scriptPath], {
+    cwd: FAL_DIR,
+    detached: false,
+    windowsHide: true,
+    stdio: 'ignore',
+  });
+}
+
+function createNotchWindow() {
+  const primary = screen.getPrimaryDisplay();
+  const sw = primary.bounds.width;
+  const W = 720;
+  const H = 340;
+  const X = Math.floor((sw - W) / 2);
+
+  notchWin = new BrowserWindow({
+    width: W,
+    height: H,
+    x: X,
+    y: 0,
+    frame: false,
+    transparent: true,
+    alwaysOnTop: true,
+    skipTaskbar: true,
+    resizable: false,
+    hasShadow: false,
+    show: false,
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
+    },
+  });
+
+  notchWin.setAlwaysOnTop(true, 'screen-saver');
+  notchWin.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+  notchWin.setIgnoreMouseEvents(true, { forward: true });
+  notchWin.loadFile(path.join(__dirname, 'notch.html'));
+  notchWin.once('ready-to-show', () => {
+    notchWin.showInactive();
+  });
+
+  // Periodically assert top-most z-order over Windows taskbar/popups
+  setInterval(() => {
+    if (notchWin && !notchWin.isDestroyed() && notchWin.isVisible()) {
+      notchWin.setAlwaysOnTop(true, 'screen-saver');
+    }
+  }, 1500);
+}
+
+function openSettingsWindow() {
+  if (settingsWin && !settingsWin.isDestroyed()) {
+    settingsWin.show();
+    settingsWin.focus();
+    return;
+  }
+  settingsWin = new BrowserWindow({
+    width: 960,
+    height: 620,
+    frame: false,
+    transparent: true,
+    center: true,
+    resizable: true,
+    minWidth: 780,
+    minHeight: 500,
+    hasShadow: true,
+    show: false,
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
+    },
+  });
+  settingsWin.loadFile(path.join(__dirname, 'settings.html'));
+  settingsWin.once('ready-to-show', () => {
+    settingsWin.show();
+  });
+}
+
+function createTrayIcon() {
+  const svgIcon = `
+    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+      <rect x="2" y="6" width="28" height="20" rx="8" fill="#050A14" stroke="#38BDF8" stroke-width="2"/>
+      <text x="16" y="19" text-anchor="middle" fill="#F8FAFC" font-family="Segoe UI" font-size="9" font-weight="bold">FAL</text>
+    </svg>`;
+  const img = nativeImage.createFromDataURL(
+    'data:image/svg+xml;base64,' + Buffer.from(svgIcon).toString('base64')
+  );
+  tray = new Tray(img);
+  tray.setToolTip('FAL — Fun Assistant Land (GPU Notch)');
+  const menu = Menu.buildFromTemplate([
+    {
+      label: 'Toggle Notch FAL',
+      click: () => {
+        if (!notchWin) return;
+        notchWin.isVisible() ? notchWin.hide() : notchWin.showInactive();
+      },
+    },
+    { label: 'Buka Pengaturan FAL', click: () => openSettingsWindow() },
+    { type: 'separator' },
+    { label: 'Restart FAL', click: () => restartApp() },
+    { label: 'Keluar dari FAL', click: () => quitApp() },
+  ]);
+  tray.setContextMenu(menu);
+  tray.on('double-click', () => openSettingsWindow());
+}
+
+function restartApp() {
+  if (backendProc && !backendProc.killed) {
+    try { backendProc.kill(); } catch {}
+  }
+  app.relaunch();
+  app.exit(0);
+}
+
+function quitApp() {
+  if (backendProc && !backendProc.killed) {
+    try { backendProc.kill(); } catch {}
+  }
+  app.exit(0);
+}
+
+const gotLock = app.requestSingleInstanceLock();
+if (!gotLock) {
+  app.quit();
+} else {
+  app.whenReady().then(async () => {
+    await ensureBackend();
+    createNotchWindow();
+    createTrayIcon();
+  });
+}
+
+ipcMain.on('set-ignore-mouse', (event, ignore) => {
+  if (notchWin && !notchWin.isDestroyed()) {
+    if (ignore) {
+      notchWin.setIgnoreMouseEvents(true, { forward: true });
+    } else {
+      notchWin.setIgnoreMouseEvents(false);
+    }
+  }
+});
+
+ipcMain.on('open-settings', () => openSettingsWindow());
+ipcMain.on('restart-fal', () => restartApp());
+ipcMain.on('quit-fal', () => quitApp());
+
+ipcMain.on('win-control', (event, cmd) => {
+  const win = BrowserWindow.fromWebContents(event.sender);
+  if (!win || win.isDestroyed()) return;
+  if (cmd === 'close') win.hide();
+  else if (cmd === 'minimize') win.minimize();
+  else if (cmd === 'maximize') win.isMaximized() ? win.unmaximize() : win.maximize();
+});
+
+ipcMain.on('start-drag', (event, filePath) => {
+  if (filePath && fs.existsSync(filePath)) {
+    const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect width="32" height="32" rx="6" fill="#0E1729"/><text x="16" y="20" text-anchor="middle" fill="#38BDF8" font-size="10" font-family="Segoe UI">FILE</text></svg>`;
+    const icon = nativeImage.createFromDataURL('data:image/svg+xml;base64,' + Buffer.from(iconSvg).toString('base64'));
+    event.sender.startDrag({ file: filePath, icon });
+  }
+});
+
+app.on('window-all-closed', () => {
+  // Stay alive in tray
+});

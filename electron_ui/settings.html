@@ -16,8 +16,8 @@
     .win-shell {
       width: 100%;
       height: 100%;
-      background: #050A14;
-      border: 1.2px solid #1C2D4D;
+      background: linear-gradient(180deg, #070E1C 0%, #020409 20%);
+      border: 1.2px solid #131F38;
       border-radius: 16px;
       display: flex;
       flex-direction: column;
@@ -27,8 +27,8 @@
     /* macOS Draggable Titlebar */
     .titlebar {
       height: 44px;
-      background: #091120;
-      border-bottom: 1px solid #1C2D4D;
+      background: #040812;
+      border-bottom: 1px solid #131F38;
       padding: 0 16px;
       display: flex;
       align-items: center;
@@ -232,7 +232,86 @@
       background: #94A3B8;
       transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), background 150ms ease;
     }
-    .toggle.on .toggle-knob { transform: translateX(20px); background: #050A14; }
+    .toggle.on .toggle-knob { transform: translateX(20px); background: #020409; }
+
+    /* Display Mode & Scale Cards (Stitch 3D Obsidian Navy) */
+    .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    .mode-card {
+      background: linear-gradient(180deg, #0C162B 0%, #070D1B 100%);
+      border: 1px solid #131F38;
+      border-radius: 12px;
+      padding: 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: inset 0 1px 0 #1E3258, 0 3px 0 #010205;
+      transition: border-color 140ms ease, box-shadow 140ms ease;
+    }
+    .mode-card:hover { border-color: rgba(56, 189, 248, 0.55); }
+    .mode-card.active {
+      background: linear-gradient(180deg, #101D38 0%, #070D1B 100%);
+      border: 1.5px solid #38BDF8;
+      box-shadow: inset 0 1px 0 rgba(56, 189, 248, 0.55), 0 0 18px rgba(56, 189, 248, 0.14);
+    }
+    .mode-preview {
+      height: 58px;
+      border-radius: 8px;
+      background: #020409;
+      border: 1px solid #131F38;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.9);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      overflow: hidden;
+    }
+    .mode-preview.floating { padding-top: 10px; }
+    .mode-pill-flush {
+      width: 92px; height: 20px;
+      background: linear-gradient(180deg, #0D172B 0%, #040812 100%);
+      border-left: 1px solid #1E3258;
+      border-right: 1px solid #1E3258;
+      border-bottom: 1px solid #1E3258;
+      border-radius: 0 0 10px 10px;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .mode-pill-float {
+      width: 92px; height: 20px;
+      background: linear-gradient(180deg, #0D172B 0%, #040812 100%);
+      border: 1px solid rgba(56, 189, 248, 0.7);
+      border-radius: 999px;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .fal-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 1;
+      height: 6px;
+      border-radius: 999px;
+      background: #020409;
+      border: 1px solid #131F38;
+      outline: none;
+    }
+    .fal-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      background: #38BDF8;
+      border: 2px solid #020409;
+      cursor: pointer;
+    }
+    .dim-bar {
+      background: #020409;
+      border: 1px solid #131F38;
+      border-radius: 8px;
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #94A3B8;
+      font-family: 'Consolas', monospace;
+      font-variant-numeric: tabular-nums;
+    }
   </style>
 </head>
 <body>
@@ -312,8 +391,64 @@
 
         <!-- 2: APPEARANCE & BEHAVIOR -->
         <div data-page="2" class="sec-page">
-          <div class="sec-title">Appearance &amp; Behavior</div>
-          <div class="sec-sub">Fullscreen autohide, scroll volume di notch, dan daftar hitam game.</div>
+          <div class="sec-title">Display, Mode &amp; Scale</div>
+          <div class="sec-sub">Pilih gaya notch (Flush atau Floating iOS), ukuran global (Notch + Settings), dan perilaku layar penuh.</div>
+
+          <div class="mode-grid">
+            <div class="mode-card" data-mode-card="flush" onclick="setDisplayMode('flush')">
+              <div class="mode-preview">
+                <div class="mode-pill-flush">
+                  <span style="width:6px;height:6px;border-radius:50%;background:#94A3B8;"></span>
+                  <span style="width:24px;height:3px;border-radius:99px;background:#1E3258;"></span>
+                </div>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="card-title">Flush Top-Bezel Notch</span>
+                <span class="badge-mode" style="font-size:11px;color:#94A3B8;">Flush</span>
+              </div>
+              <div class="card-desc">Menempel rata di pinggir atas layar.</div>
+            </div>
+            <div class="mode-card" data-mode-card="floating" onclick="setDisplayMode('floating')">
+              <div class="mode-preview floating">
+                <div class="mode-pill-float">
+                  <span style="width:6px;height:6px;border-radius:50%;background:#38BDF8;"></span>
+                  <span style="width:26px;height:3px;border-radius:99px;background:rgba(56,189,248,0.5);"></span>
+                </div>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="card-title">Floating Dynamic Island</span>
+                <span class="badge-mode" style="font-size:11px;color:#38BDF8;">iOS</span>
+              </div>
+              <div class="card-desc">Pil mengambang modern ala Dynamic Island iOS.</div>
+            </div>
+          </div>
+
+          <div class="card" style="flex-direction:column;align-items:stretch;gap:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div>
+                <div class="card-title">Display Scale &amp; Size (Notch + Settings)</div>
+                <div class="card-desc">Mengatur besar kecilnya Notch/Island sekaligus jendela Settings standalone.</div>
+              </div>
+              <span id="scale-pct-label" style="font-family:'Consolas',monospace;font-weight:700;color:#38BDF8;">85%</span>
+            </div>
+            <div class="seg-group" style="display:grid;grid-template-columns:repeat(4,1fr);">
+              <button class="seg-btn" data-cfg="ui_scale" data-val="75" onclick="setScale(75)">Compact 75%</button>
+              <button class="seg-btn" data-cfg="ui_scale" data-val="85" onclick="setScale(85)">Laptop Fit 85%</button>
+              <button class="seg-btn" data-cfg="ui_scale" data-val="100" onclick="setScale(100)">Standard 100%</button>
+              <button class="seg-btn" data-cfg="ui_scale" data-val="110" onclick="setScale(110)">Large 110%</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span style="font-size:11px;color:#94A3B8;font-family:'Consolas',monospace;">75%</span>
+              <input id="scale-slider" type="range" min="75" max="115" step="1" value="85" class="fal-slider" oninput="previewScale(this.value)" onchange="setScale(this.value)" />
+              <span style="font-size:11px;color:#94A3B8;font-family:'Consolas',monospace;">115%</span>
+            </div>
+            <div class="dim-bar">
+              <span>Idle: <strong id="dim-idle" style="color:#F8FAFC;">194 x 32 px</strong></span>
+              <span>Expanded: <strong id="dim-exp" style="color:#F8FAFC;">564 x 240 px</strong></span>
+              <span>Settings: <strong id="dim-win" style="color:#38BDF8;">816 x 527 px</strong></span>
+            </div>
+          </div>
+
           <div class="card">
             <div><div class="card-title">Hide in Fullscreen / Games</div><div class="card-desc">Sembunyikan notch otomatis saat video layar penuh atau game aktif.</div></div>
             <button class="toggle" data-tog="fullscreen_autohide" onclick="toggleCfg('fullscreen_autohide')"><div class="toggle-knob"></div></button>
@@ -507,6 +642,25 @@
     function setCfg(key, val) {
       action({ action: 'config_update', updates: { [key]: val } });
     }
+    function setDisplayMode(mode) {
+      setCfg('display_mode', mode);
+    }
+    function previewScale(pct) {
+      const p = Math.max(75, Math.min(115, Number(pct) || 85));
+      const s = p / 100;
+      document.getElementById('scale-pct-label').textContent = `${p}%`;
+      document.getElementById('dim-idle').textContent = `${Math.round(228 * s)} x ${Math.round(38 * s)} px`;
+      document.getElementById('dim-exp').textContent = `${Math.round(664 * s)} x ${Math.round(282 * s)} px`;
+      document.getElementById('dim-win').textContent = `${Math.round(960 * s)} x ${Math.round(620 * s)} px`;
+    }
+    function setScale(pct) {
+      const p = Math.max(75, Math.min(115, Number(pct) || 85));
+      previewScale(p);
+      setCfg('ui_scale', p);
+      if (window.falAPI && window.falAPI.applyScale) {
+        window.falAPI.applyScale(p);
+      }
+    }
     function toggleCfg(key) {
       if (!curState) return;
       setCfg(key, !curState.config[key]);
@@ -531,6 +685,14 @@
       });
       const off = Number(st.config.lyrics_offset || 0);
       document.getElementById('set-lyr-off').textContent = `${off >= 0 ? '+' : ''}${off.toFixed(1)}s`;
+      const mode = st.config.display_mode || 'flush';
+      document.querySelectorAll('[data-mode-card]').forEach(c => {
+        c.classList.toggle('active', c.dataset.modeCard === mode);
+      });
+      const sc = Number(st.config.ui_scale || 85);
+      const slider = document.getElementById('scale-slider');
+      if (slider) slider.value = String(sc);
+      previewScale(sc);
       const bl = document.getElementById('inp-blacklist');
       if (document.activeElement !== bl && Array.isArray(st.config.blacklist)) {
         bl.value = st.config.blacklist.join(', ');

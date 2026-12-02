@@ -85,21 +85,55 @@ function createNotchWindow() {
   }, 1500);
 }
 
+function getConfiguredScalePct() {
+  try {
+    const cfgPath = path.join(FAL_DIR, 'config_fal.json');
+    if (fs.existsSync(cfgPath)) {
+      const cfg = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
+      const val = Number(cfg.ui_scale);
+      if (!Number.isNaN(val) && val >= 75 && val <= 115) return val;
+    }
+  } catch {}
+  return 85;
+}
+
+function applyScaleToWindows(pct) {
+  const clamped = Math.max(75, Math.min(115, Number(pct) || 85));
+  const scale = clamped / 100;
+  if (notchWin && !notchWin.isDestroyed()) {
+    const sw = screen.getPrimaryDisplay().bounds.width;
+    const nw = Math.round(720 * scale);
+    const nh = Math.round(340 * scale);
+    notchWin.setBounds({ x: Math.floor((sw - nw) / 2), y: 0, width: nw, height: nh });
+    notchWin.webContents.setZoomFactor(scale);
+  }
+  if (settingsWin && !settingsWin.isDestroyed()) {
+    const sw = Math.round(960 * scale);
+    const sh = Math.round(620 * scale);
+    settingsWin.setSize(sw, sh);
+    settingsWin.center();
+    settingsWin.webContents.setZoomFactor(scale);
+  }
+}
+
 function openSettingsWindow() {
   if (settingsWin && !settingsWin.isDestroyed()) {
     settingsWin.show();
     settingsWin.focus();
     return;
   }
+  const scale = getConfiguredScalePct() / 100;
+  const sw = Math.round(960 * scale);
+  const sh = Math.round(620 * scale);
   settingsWin = new BrowserWindow({
-    width: 960,
-    height: 620,
+    width: sw,
+    height: sh,
     frame: false,
     transparent: true,
     center: true,
     resizable: true,
-    minWidth: 780,
-    minHeight: 500,
+    minWidth: 680,
+    minHeight: 440,
     hasShadow: true,
     show: false,
     webPreferences: {
@@ -110,6 +144,7 @@ function openSettingsWindow() {
   });
   settingsWin.loadFile(path.join(__dirname, 'settings.html'));
   settingsWin.once('ready-to-show', () => {
+    settingsWin.webContents.setZoomFactor(scale);
     settingsWin.show();
   });
 }
@@ -165,6 +200,7 @@ if (!gotLock) {
     await ensureBackend();
     createNotchWindow();
     createTrayIcon();
+    setTimeout(() => applyScaleToWindows(getConfiguredScalePct()), 350);
   });
 }
 
@@ -181,6 +217,7 @@ ipcMain.on('set-ignore-mouse', (event, ignore) => {
 ipcMain.on('open-settings', () => openSettingsWindow());
 ipcMain.on('restart-fal', () => restartApp());
 ipcMain.on('quit-fal', () => quitApp());
+ipcMain.on('apply-scale', (_event, pct) => applyScaleToWindows(pct));
 
 ipcMain.on('win-control', (event, cmd) => {
   const win = BrowserWindow.fromWebContents(event.sender);

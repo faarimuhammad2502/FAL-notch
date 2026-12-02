@@ -66,6 +66,26 @@
       pointer-events: none;
     }
 
+    /* Floating iOS Dynamic Island Mode */
+    body.mode-floating #notch-anchor {
+      top: 10px;
+    }
+    body.mode-floating .ear-l,
+    body.mode-floating .ear-r {
+      display: none;
+    }
+    body.mode-floating #fal-notch,
+    body.mode-floating #fal-notch.media-compact,
+    body.mode-floating #fal-notch.banner-compact {
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.24);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.88), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+    body.mode-floating #fal-notch.expanded {
+      border-radius: 26px;
+      border: 1px solid rgba(56, 189, 248, 0.34);
+    }
+
     /* True MacBook Concave Top Ears */
     .ear-l, .ear-r {
       position: absolute;
@@ -812,6 +832,7 @@
 
     function applyState(st) {
       lastState = st;
+      document.body.classList.toggle('mode-floating', st.config?.display_mode === 'floating');
       notch.classList.toggle('hidden-fs', Boolean(st.fullscreen) && !isHovered);
       document.getElementById('idle-clock').textContent = st.time;
       document.getElementById('idle-bat-pct').textContent = `${st.battery.percent}%`;

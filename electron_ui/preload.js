@@ -6,6 +6,7 @@ contextBridge.exposeInMainWorld('falAPI', {
   restartFAL: () => ipcRenderer.send('restart-fal'),
   quitFAL: () => ipcRenderer.send('quit-fal'),
   winControl: (cmd) => ipcRenderer.send('win-control', cmd),
+  applyScale: (pct) => ipcRenderer.send('apply-scale', pct),
   startDrag: (filePath) => ipcRenderer.send('start-drag', filePath),
   getFilePath: (file) => {
     try {

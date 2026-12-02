@@ -66,6 +66,8 @@ DEFAULT_CONFIG = {
     "water_date": datetime.now().strftime("%Y-%m-%d"),
     "eye_break_minutes": 20,
     "auto_start_jarvis": False,
+    "display_mode": "flush",
+    "ui_scale": 85,
     "blacklist": ["valorant.exe"],
 }
 

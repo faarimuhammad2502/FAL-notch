@@ -16,7 +16,7 @@ if FAL_DIR not in sys.path:
     sys.path.insert(0, FAL_DIR)
 
 from media_service import WindowsMediaWatcher, MediaInfo, LyricsService
-from fal_bridge import FALBridgeServer, send_to_jarvis
+from fal_bridge import FALBridgeServer
 from prayer_service import PrayerScheduleManager
 
 
@@ -65,7 +65,6 @@ DEFAULT_CONFIG = {
     "water_ml": 0,
     "water_date": datetime.now().strftime("%Y-%m-%d"),
     "eye_break_minutes": 20,
-    "auto_start_jarvis": False,
     "display_mode": "flush",
     "ui_scale": 85,
     "blacklist": ["valorant.exe"],
@@ -199,7 +198,6 @@ class FALBackendState:
         self.clipboard_history = []
         self._last_clip = ""
         self.shelf_files = []
-        self.jarvis_state = "STANDBY"
 
         self.hud_event = None
         self.hud_seq = 0
@@ -272,17 +270,9 @@ class FALBackendState:
     def _on_bridge_payload(self, payload: dict):
         action = payload.get("action")
         if action == "notify":
-            title = payload.get("title", "JARVIS")
+            title = payload.get("title", "FAL")
             msg = payload.get("message", "")
-            self._emit_hud("jarvis", f"{title}: {msg}" if title else msg, duration=payload.get("duration", 3.5))
-        elif action == "jarvis_state":
-            state = payload.get("state", "STANDBY")
-            sub = payload.get("subtext", "")
-            self.jarvis_state = state
-            if state == "LISTENING":
-                self._emit_hud("jarvis", "JARVIS: Listening...", duration=4.5)
-            elif state == "SPEAKING":
-                self._emit_hud("jarvis", f"JARVIS: {sub[:28]}" if sub else "JARVIS: Speaking...", duration=3.5)
+            self._emit_hud("info", f"{title}: {msg}" if title else msg, duration=payload.get("duration", 3.5))
         elif action == "awaken_eyes":
             self._emit_awaken(self.config.get("idle_anim_mode", "dojutsu"), int(payload.get("duration", 25)))
 
@@ -379,7 +369,6 @@ class FALBackendState:
                 "tasks": self.tasks,
                 "clipboard": self.clipboard_history,
                 "shelf": self.shelf_files,
-                "jarvis_state": self.jarvis_state,
                 "config": self.config,
                 "startup_enabled": is_startup_enabled(),
                 "hud_event": self.hud_event,
@@ -491,11 +480,6 @@ class FALBackendState:
                 vk = 0xAF if body.get("delta", 0) > 0 else 0xAE
                 ctypes.windll.user32.keybd_event(vk, 0, 0, 0)
                 ctypes.windll.user32.keybd_event(vk, 0, 2, 0)
-        elif act == "jarvis_cmd":
-            prompt = (body.get("prompt") or "").strip()
-            if prompt:
-                send_to_jarvis({"command": "text_command", "prompt": prompt})
-                self._emit_hud("jarvis", f"JARVIS: {prompt[:24]}", duration=3.0)
         elif act == "awaken_anim":
             mode = body.get("mode") or self.config.get("idle_anim_mode", "dojutsu")
             dur = int(body.get("duration", 25))

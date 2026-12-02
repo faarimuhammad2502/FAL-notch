@@ -15,7 +15,7 @@
 
 A GPU-accelerated Dynamic Island desktop utility for Windows 11, powered by an **Electron 33** compositing shell and a **Python** local backend (`127.0.0.1:5056`).
 
-FAL anchors cleanly to the top-center display bezel with concave hardware ears (`244 x 38 px` idle, `560 x 274 px` expanded on cursor hover, or Floating Dynamic Island mode) and provides instant access to your daily agenda, clipboard history, live prayer schedule with an animated Solar Arc horizon, Windows GSMTC media playback with synced LRCLIB lyrics, hydration telemetry, drag-and-drop file staging, a reactive 3D Cyber-Kitsune companion, and a standalone macOS-styled Settings window. *(Coming Soon: JARVIS Voice Assistant integration.)*
+FAL anchors cleanly to the top-center display bezel with concave hardware ears (`244 x 38 px` idle, `560 x 274 px` expanded on cursor hover, or Floating Dynamic Island mode) and provides instant access to your daily agenda, clipboard history, live prayer schedule with an animated Solar Arc horizon, Windows GSMTC media playback with synced LRCLIB lyrics, hydration telemetry, drag-and-drop file staging, a reactive 3D Cyber-Kitsune companion, and a standalone macOS-styled Settings window.
 
 ![FAL Notch Hero with 3D Cyber-Kitsune Mascot](docs/assets/fal-hero-kitsune.png)
 
@@ -90,7 +90,7 @@ FAL/
 ├── fal_backend.py              # Local HTTP state/action server on 127.0.0.1:5056
 ├── media_service.py            # Windows GSMTC media watcher + LRCLIB timed lyrics engine
 ├── prayer_service.py           # City prayer schedule lookup, Solar Arc math, countdowns
-├── fal_bridge.py               # Local IPC bridge for JARVIS assistant commands
+├── fal_bridge.py               # Local UDP notification bridge (127.0.0.1:19826)
 ├── electron_ui/
 │   ├── main.js                 # Frameless 60 FPS Electron BrowserWindow & tray host
 │   ├── preload.js              # Context-isolated IPC preload bridge
@@ -143,8 +143,8 @@ For console-free background startup on Windows 11, run `run_fal_silent.vbs` (or 
 
 ## Roadmap
 
-- **Soon:** JARVIS Voice Assistant integration
 - **Planned:** macOS & Linux platform builds
+- **Planned:** One-click Windows `.exe` installer via GitHub Releases
 
 ---
 

@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/assets/kitsune-3d-mascot.jpg" alt="FAL Official 3D Cyber-Kitsune Logo" width="132" />
+</p>
+
 # FAL — Fun Assistant Land
 
 A GPU-accelerated Dynamic Island desktop utility for Windows 11, powered by an **Electron 33** compositing shell and a **Python** local backend (`127.0.0.1:5056`).

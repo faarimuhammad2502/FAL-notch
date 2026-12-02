@@ -893,6 +893,157 @@ class NarutoDojutsuWidget(QWidget):
         self._draw_crease_and_lashes(painter, cx_r, cy, False, ef, p1_r, p2_r, cu1_r, cu2_r)
 
 
+
+
+class CyberKitsuneWidget(QWidget):
+    """Maskot Orisinal FAL: Cyber-Kitsune dengan telinga geometris, mata Precision Mint, dan animasi kedip/lirik."""
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setFixedSize(100, 30)
+        self.blink_factor = 1.0
+        self.target_blink = 1.0
+        self.look_offset_x = 0.0
+        self.is_active = False
+        self.seq_step = 0
+
+        self.anim_timer = QTimer(self)
+        self.anim_timer.timeout.connect(self._animate_frame)
+
+        self.seq_timer = QTimer(self)
+        self.seq_timer.timeout.connect(self._step_sequence)
+
+    def awaken(self, duration_sec: int = 35):
+        self.is_active = True
+        self.blink_factor = 0.1
+        self.target_blink = 1.0
+        self.look_offset_x = 0.0
+        self.seq_step = 0
+        self.seq_timer.start(2100)
+        if not self.anim_timer.isActive():
+            self.anim_timer.start(33)
+
+    def sleep(self):
+        self.is_active = False
+        self.target_blink = 0.0
+        self.seq_timer.stop()
+        if not self.anim_timer.isActive():
+            self.anim_timer.start(33)
+
+    def _step_sequence(self):
+        if not self.is_active:
+            return
+        self.seq_step = (self.seq_step + 1) % 6
+        if self.seq_step == 1:
+            self.look_offset_x = -2.2
+        elif self.seq_step == 2:
+            self.look_offset_x = 2.2
+        elif self.seq_step == 3:
+            self.look_offset_x = 0.0
+        elif self.seq_step == 4:
+            self.blink_factor = 0.08  # Natural quick blink
+        elif self.seq_step == 5:
+            self.look_offset_x = 0.0
+
+    def _animate_frame(self):
+        diff = self.target_blink - self.blink_factor
+        if abs(diff) > 0.03:
+            self.blink_factor += diff * 0.22
+        else:
+            self.blink_factor = self.target_blink
+            if not self.is_active and self.blink_factor == 0.0:
+                self.anim_timer.stop()
+                self.update()
+                return
+        self.update()
+
+    def paintEvent(self, event):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+
+        cx = self.width() / 2.0
+        cy = self.height() / 2.0 + 1.0
+        bf = max(0.08, min(1.0, self.blink_factor))
+
+        # Left & Right Geometric Kitsune Ears
+        ear_l = QPainterPath()
+        ear_l.moveTo(cx - 24, cy - 11)
+        ear_l.lineTo(cx - 11, cy - 4)
+        ear_l.lineTo(cx - 21, cy + 3)
+        ear_l.closeSubpath()
+
+        ear_r = QPainterPath()
+        ear_r.moveTo(cx + 24, cy - 11)
+        ear_r.lineTo(cx + 11, cy - 4)
+        ear_r.lineTo(cx + 21, cy + 3)
+        ear_r.closeSubpath()
+
+        p.setPen(QPen(QColor("#2E3442"), 1.0))
+        p.setBrush(QColor("#1A1D24"))
+        p.drawPath(ear_l)
+        p.drawPath(ear_r)
+
+        # Inner Ear Mint Accent
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(QColor(34, 197, 94, 55))
+        in_l = QPainterPath()
+        in_l.moveTo(cx - 21, cy - 8)
+        in_l.lineTo(cx - 14, cy - 4)
+        in_l.lineTo(cx - 19, cy + 0)
+        in_l.closeSubpath()
+        in_r = QPainterPath()
+        in_r.moveTo(cx + 21, cy - 8)
+        in_r.lineTo(cx + 14, cy - 4)
+        in_r.lineTo(cx + 19, cy + 0)
+        in_r.closeSubpath()
+        p.drawPath(in_l)
+        p.drawPath(in_r)
+
+        # Geometric Fox Head Silhouette
+        head = QPainterPath()
+        head.moveTo(cx - 17, cy - 4)
+        head.quadTo(QPointF(cx, cy - 9), QPointF(cx + 17, cy - 4))
+        head.lineTo(cx + 14, cy + 6)
+        head.lineTo(cx, cy + 11)
+        head.lineTo(cx - 14, cy + 6)
+        head.closeSubpath()
+
+        p.setPen(QPen(QColor("#242730"), 1.0))
+        p.setBrush(QColor("#14161A"))
+        p.drawPath(head)
+
+        # Expressive Precision Mint Eyes (#22C55E) with blink + look
+        lx = cx - 7.5 + self.look_offset_x
+        rx = cx + 7.5 + self.look_offset_x
+        ey = cy - 0.5
+        eh = 3.2 * bf
+
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(QColor("#22C55E"))
+
+        eye_l = QPainterPath()
+        eye_l.moveTo(lx - 3.8, ey - eh * 0.5)
+        eye_l.lineTo(lx + 3.2, ey + eh * 0.2)
+        eye_l.lineTo(lx - 1.5, ey + eh)
+        eye_l.closeSubpath()
+        p.drawPath(eye_l)
+
+        eye_r = QPainterPath()
+        eye_r.moveTo(rx + 3.8, ey - eh * 0.5)
+        eye_r.lineTo(rx - 3.2, ey + eh * 0.2)
+        eye_r.lineTo(rx + 1.5, ey + eh)
+        eye_r.closeSubpath()
+        p.drawPath(eye_r)
+
+        # Subtle Nose Triangle
+        p.setBrush(QColor("#8B919E"))
+        nose = QPainterPath()
+        nose.moveTo(cx - 2.0, cy + 6.0)
+        nose.lineTo(cx + 2.0, cy + 6.0)
+        nose.lineTo(cx, cy + 8.0)
+        nose.closeSubpath()
+        p.drawPath(nose)
+
+
 class SolarArcWidget(QWidget):
     """Animated Solar Arc Widget (Matahari Terbit Berjalan) untuk Tab Sholat."""
     def __init__(self, prayer_manager, parent=None):
@@ -1446,8 +1597,11 @@ class FALIslandWindow(QWidget):
             self.eye_cycle_seconds = 0
             self.trigger_eye_awakening(duration_sec=35)
 
-    def trigger_eye_awakening(self, duration_sec: int = 35):
-        """Membangunkan mata Sharingan & Rinnegan di notch tanpa indikator lain."""
+    def trigger_eye_awakening(self, duration_sec: int = 35, force_mode: str = None):
+        """Membangunkan animasi notch (Sharingan & Rinnegan atau Maskot Cyber-Kitsune) tanpa indikator lain."""
+        mode = force_mode or self.config.get("idle_anim_mode", "dojutsu")
+        if mode == "off":
+            return
         if self.current_state != "IDLE":
             self._morph_to("IDLE")
         if hasattr(self, 'bar_layout'):
@@ -1456,13 +1610,20 @@ class FALIslandWindow(QWidget):
             self.charging_ring.setVisible(False)
         if hasattr(self, 'right_container'):
             self.right_container.setVisible(False)
-        self.center_stack.setCurrentIndex(1)
-        self.naruto_eyes.awaken(duration_sec)
+        if mode == "kitsune" and hasattr(self, 'kitsune_mascot'):
+            self.center_stack.setCurrentIndex(2)
+            self.kitsune_mascot.awaken(duration_sec)
+        else:
+            self.center_stack.setCurrentIndex(1)
+            self.naruto_eyes.awaken(duration_sec)
         self.eye_collapse_timer.start(duration_sec * 1000)
         self.update()
 
     def _sleep_eyes(self):
-        self.naruto_eyes.sleep()
+        if hasattr(self, 'naruto_eyes'):
+            self.naruto_eyes.sleep()
+        if hasattr(self, 'kitsune_mascot'):
+            self.kitsune_mascot.sleep()
         QTimer.singleShot(600, self._finish_sleep_eyes)
 
     def _finish_sleep_eyes(self):
@@ -1541,8 +1702,14 @@ class FALIslandWindow(QWidget):
         self.naruto_eyes.setToolTip("Mata FAL Dōjutsu • Klik untuk kembali ke jam")
         self.naruto_eyes.mousePressEvent = lambda e: self._sleep_eyes()
 
-        self.center_stack.addWidget(self.center_clock) # Index 0
-        self.center_stack.addWidget(self.naruto_eyes)  # Index 1
+        self.kitsune_mascot = CyberKitsuneWidget(self)
+        self.kitsune_mascot.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.kitsune_mascot.setToolTip("Maskot Cyber-Kitsune FAL • Klik untuk kembali ke jam")
+        self.kitsune_mascot.mousePressEvent = lambda e: self._sleep_eyes()
+
+        self.center_stack.addWidget(self.center_clock)   # Index 0
+        self.center_stack.addWidget(self.naruto_eyes)    # Index 1
+        self.center_stack.addWidget(self.kitsune_mascot) # Index 2
 
         # KANAN: Spacer / Equalizer Saat Memutar Musik
         self.right_container = QWidget(self)

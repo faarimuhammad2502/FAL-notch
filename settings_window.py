@@ -426,7 +426,42 @@ class FALSettingsWindow(QWidget):
         lay = QVBoxLayout(p)
         lay.setContentsMargins(0, 0, 0, 0)
         lay.setSpacing(10)
-        lay.addWidget(self._section_header("Dōjutsu & HUD", "Pengaturan animasi mata Sharingan & Rinnegan serta banner HUD."))
+        lay.addWidget(self._section_header("Animasi & HUD", "Pilih animasi notch (Sharingan & Rinnegan atau Maskot Cyber-Kitsune) serta banner HUD."))
+
+        # Mode Animasi Notch: [ Sharingan & Rinnegan | Maskot Kitsune | Mati ]
+        mode_wrap = QWidget()
+        mode_lay = QHBoxLayout(mode_wrap)
+        mode_lay.setContentsMargins(0, 0, 0, 0)
+        mode_lay.setSpacing(6)
+        mode_opts = [("dojutsu", "Sharingan & Rinnegan"), ("kitsune", "Maskot Kitsune"), ("off", "Mati")]
+        mode_btns = {}
+
+        def refresh_mode_btns():
+            cur_m = self._get_cfg("idle_anim_mode", "dojutsu")
+            for k, b in mode_btns.items():
+                if k == cur_m:
+                    b.setStyleSheet("background: #22C55E; color: #0B0C0E; border: none; border-radius: 5px; padding: 4px 10px; font-size: 11px; font-weight: 700;")
+                else:
+                    b.setStyleSheet("background: #0B0C0E; color: #8B919E; border: 1px solid #242730; border-radius: 5px; padding: 4px 10px; font-size: 11px;")
+
+        for m_key, m_lbl in mode_opts:
+            mb = QPushButton(m_lbl)
+            mb.setCursor(Qt.CursorShape.PointingHandCursor)
+            def make_mode_fn(mk):
+                def fn():
+                    self._set_cfg("idle_anim_mode", mk)
+                    refresh_mode_btns()
+                    if self.island:
+                        if mk == "off":
+                            self.island._sleep_eyes()
+                        else:
+                            self.island.trigger_eye_awakening(25, force_mode=mk)
+                return fn
+            mb.clicked.connect(make_mode_fn(m_key))
+            mode_btns[m_key] = mb
+            mode_lay.addWidget(mb)
+        refresh_mode_btns()
+        lay.addWidget(self._card_row("Mode Animasi Notch", "Pilih karakter animasi yang tampil di notch saat mode diam.", mode_wrap))
 
         # Eye Cycle + Tes
         ctrl_wrap = QWidget()

@@ -404,7 +404,11 @@
         </p>
 
         <div class="flex flex-wrap items-center gap-2.5 pt-2">
-          <button onclick="expandLiveNotch()" class="bg-cyan text-navy font-bold text-xs px-4 py-2.5 rounded-md hover:opacity-90 transition">
+          <a href="https://github.com/faarimuhammad2502/FAL-notch/archive/refs/heads/main.zip" target="_blank" class="bg-cyan text-navy font-bold text-xs px-4 py-2.5 rounded-md hover:opacity-90 transition inline-flex items-center gap-2">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download for Windows 11
+          </a>
+          <button onclick="expandLiveNotch()" class="keycap text-xs font-medium px-4 py-2.5 text-frost hover:text-cyan">
             Try Live Notch Above
           </button>
           <button onclick="openSettingsModal()" class="keycap text-xs font-medium px-4 py-2.5 text-frost hover:text-cyan">
@@ -577,14 +581,22 @@
       </div>
     </section>
 
-    <!-- SUPPORT / INSTALL (#support) -->
+    <!-- SUPPORT / DOWNLOAD (#support) -->
     <section id="support" class="py-16 grid md:grid-cols-12 gap-8 items-center">
-      <div class="md:col-span-6 space-y-3">
-        <div class="text-[11px] font-mono text-cyan">QUICK START</div>
-        <h2 class="text-2xl font-bold tracking-tight">Run FAL in under 30 seconds.</h2>
+      <div class="md:col-span-6 space-y-4">
+        <div class="text-[11px] font-mono text-cyan">DOWNLOAD &amp; QUICK START</div>
+        <h2 class="text-2xl font-bold tracking-tight">Download FAL for Windows 11.</h2>
         <p class="text-xs text-muted leading-relaxed">
-          Requires Windows 11 (x64), Python 3.10+, and Node.js / Electron inside <code class="text-frost font-mono">electron_ui/</code>. Launch silently via <code class="text-frost font-mono">Mulai_FAL.vbs</code> or enable Start with Windows in Settings.
+          Requires Windows 11 (x64), Python 3.10+, and Electron inside <code class="text-frost font-mono">electron_ui/</code>. Launch silently via <code class="text-frost font-mono">run_fal_silent.vbs</code> or Start Menu shortcut.
         </p>
+        <div class="flex flex-wrap items-center gap-3 pt-1">
+          <a href="https://github.com/faarimuhammad2502/FAL-notch/archive/refs/heads/main.zip" target="_blank" class="bg-cyan text-navy font-bold text-xs px-4 py-2.5 rounded-md hover:opacity-90 transition inline-flex items-center gap-2">
+            Download ZIP (Windows 11 x64)
+          </a>
+          <span class="keycap text-[11px] px-3 py-2 text-muted cursor-default" title="Native OS APIs differ from Windows">
+            macOS &amp; Linux &bull; Coming Soon
+          </span>
+        </div>
       </div>
       <div class="md:col-span-6 bg-slateNavy border border-hairline rounded-xl p-5 font-mono text-xs text-frost space-y-2">
         <div class="text-muted"># Clone and run FAL</div>

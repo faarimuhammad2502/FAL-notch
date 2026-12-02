@@ -1163,11 +1163,16 @@ class FALIslandWindow(QWidget):
         self._anim_end_w = self.w_idle
         self._anim_end_h = self.h_idle
         self.anim = QVariantAnimation(self)
-        self.anim.setEasingCurve(QEasingCurve.Type.OutCubic)
-        self.anim.setDuration(180)
+        self.anim.setEasingCurve(QEasingCurve.Type.OutQuart)
+        self.anim.setDuration(220)
         self.anim.setStartValue(0.0)
         self.anim.setEndValue(1.0)
         self.anim.valueChanged.connect(self._on_morph_tick)
+
+        # Hover Leave Grace Timer (100ms anti-flicker ala ReyLand/NUSA)
+        self._hover_leave_timer = QTimer(self)
+        self._hover_leave_timer.setSingleShot(True)
+        self._hover_leave_timer.timeout.connect(self._perform_leave_collapse)
 
         # Auto-Collapse Timer
         self.auto_collapse_timer = QTimer(self)
@@ -1623,6 +1628,9 @@ class FALIslandWindow(QWidget):
         # 3. EXPANDED DASHBOARD CONTAINER (Navigasi Dock di Bawah)
         # -------------------------------------------------------------
         self.expanded_container = QWidget(self)
+        self._exp_opacity = QGraphicsOpacityEffect(self.expanded_container)
+        self._exp_opacity.setOpacity(0.0)
+        self.expanded_container.setGraphicsEffect(self._exp_opacity)
         self.expanded_container.setVisible(False)
         self.exp_layout = QVBoxLayout(self.expanded_container)
         self.exp_layout.setContentsMargins(4, 3, 4, 3)
@@ -2440,15 +2448,30 @@ class FALIslandWindow(QWidget):
         curr_h = int(self._anim_start_h + (self._anim_end_h - self._anim_start_h) * t)
         curr_x = (self.screen_width - curr_w) // 2
         self.setGeometry(curr_x, 0, curr_w, curr_h)
+        if self.current_state == "EXPANDED" and hasattr(self, '_exp_opacity'):
+            op = max(0.0, min(1.0, (t - 0.2) / 0.8))
+            self._exp_opacity.setOpacity(op)
         self.update()
 
     def enterEvent(self, event):
-        self.is_hovered = True
-        enforce_win32_topmost(self.winId())
-        self.raise_()
-        self._morph_to("EXPANDED")
+        if hasattr(self, '_hover_leave_timer'):
+            self._hover_leave_timer.stop()
+        if not self.is_hovered or self.current_state != "EXPANDED":
+            self.is_hovered = True
+            enforce_win32_topmost(self.winId())
+            self.raise_()
+            self._morph_to("EXPANDED")
 
     def leaveEvent(self, event):
+        if hasattr(self, '_hover_leave_timer'):
+            self._hover_leave_timer.start(100)
+        else:
+            self._perform_leave_collapse()
+
+    def _perform_leave_collapse(self):
+        from PyQt6.QtGui import QCursor
+        if self.geometry().contains(QCursor.pos()):
+            return
         self.is_hovered = False
         if self.current_media.has_media() and self.current_media.is_playing:
             self._morph_to("MEDIA")

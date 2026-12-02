@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>FAL — Fun Assistant Land | Deep Navy Dynamic Island for Windows 11</title>
-  <link rel="icon" type="image/jpeg" href="assets/kitsune-3d-mascot.jpg" />
+  <link rel="icon" type="image/jpeg" href="assets/fal-logo-3d.jpg" />
   <meta name="description" content="FAL is an Electron GPU-accelerated Dynamic Island notch for Windows 11 with a 3D Cyber-Kitsune mascot, live LRCLIB lyrics, animated Solar Arc prayer tracker, and macOS-styled Settings." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -173,13 +173,13 @@
           </div>
         </div>
 
-        <!-- Mode B: 3D Cyber-Kitsune Mascot Idle -->
+        <!-- Mode B: Tiny Animated 3D Micro-Companion Idle -->
         <div id="idle-mode-kitsune" class="hidden w-full items-center justify-between px-1">
           <span class="text-[11px] font-bold text-frost tabular">11:38</span>
-          <div class="w-8 h-8 rounded-lg overflow-hidden border border-cyan/60 shadow-[0_0_12px_rgba(56,189,248,0.35)] bg-navy">
-            <img src="assets/kitsune-3d-mascot.jpg" alt="3D Cyber-Kitsune" class="w-full h-full object-cover object-[50%_24%]" />
+          <div class="w-6 h-6 rounded-[7px] overflow-hidden border border-cyan/65 shadow-[0_0_10px_rgba(56,189,248,0.35)] bg-navy animate-pulse">
+            <img id="notch-idle-mascot-img" src="assets/kitsune-3d-mascot.jpg" alt="3D Micro Companion" class="w-full h-full object-cover object-[50%_24%]" />
           </div>
-          <span class="text-[10px] font-mono text-cyan">KITSUNE 3D</span>
+          <span id="notch-idle-mascot-tag" class="text-[10px] font-mono text-cyan">KITSUNE</span>
         </div>
 
         <!-- Mode C: Dojutsu Animation (Eyes Only) -->
@@ -377,7 +377,7 @@
     <!-- TOP NAV -->
     <nav class="flex items-center justify-between pb-10 border-b border-hairline">
       <div class="flex items-center gap-2.5">
-        <img src="assets/kitsune-3d-mascot.jpg" alt="FAL 3D Kitsune Logo" class="w-8 h-8 rounded-lg border border-edgeLight object-cover object-[50%_22%] shadow-[0_0_12px_rgba(56,189,248,0.22)]" />
+        <img src="assets/fal-logo-3d.jpg" alt="FAL Official 3D Logo" class="w-8 h-8 rounded-lg border border-edgeLight object-cover shadow-[0_0_12px_rgba(56,189,248,0.22)]" />
         <span class="font-semibold tracking-tight text-sm text-frost">FAL &mdash; Fun Assistant Land</span>
       </div>
       <div class="flex items-center gap-6 text-xs text-muted">
@@ -435,6 +435,14 @@
             <button onclick="toggleKitsuneMood()" id="kitsune-mood-btn" class="keycap px-3 py-1 text-[10px] font-mono text-cyan">
               Mood: Active Focus
             </button>
+          </div>
+          <!-- Switchable 3D Companion Roster -->
+          <div class="w-full pt-2 border-t border-hairline/70 flex items-center justify-center gap-2">
+            <button onclick="selectWebMascot('kitsune', 'assets/kitsune-3d-mascot.jpg', 'Cyber-Kitsune — FAL Official 3D Mascot', 'KITSUNE')" title="Cyber-Kitsune 3D" class="w-9 h-9 rounded-lg overflow-hidden border border-cyan bg-navy"><img src="assets/kitsune-3d-mascot.jpg" alt="Kitsune" class="w-full h-full object-cover" /></button>
+            <button onclick="selectWebMascot('kuro_neko', 'assets/mascot-kuro-neko-3d.jpg', 'Kuro-Neko 3D — Stealth Cyber-Cat', 'NEKO')" title="Kuro-Neko 3D" class="w-9 h-9 rounded-lg overflow-hidden border border-hairline hover:border-cyan bg-navy"><img src="assets/mascot-kuro-neko-3d.jpg" alt="Kuro-Neko" class="w-full h-full object-cover" /></button>
+            <button onclick="selectWebMascot('aegis_owl', 'assets/mascot-aegis-owl-3d.jpg', 'Aegis-Owl 3D — Night-Watch Focus', 'OWL')" title="Aegis-Owl 3D" class="w-9 h-9 rounded-lg overflow-hidden border border-hairline hover:border-cyan bg-navy"><img src="assets/mascot-aegis-owl-3d.jpg" alt="Aegis-Owl" class="w-full h-full object-cover" /></button>
+            <button onclick="selectWebMascot('mini_bot', 'assets/mascot-mini-bot-3d.jpg', 'Mini-Bot 3D — Desk Companion Droid', 'BOT')" title="Mini-Bot 3D" class="w-9 h-9 rounded-lg overflow-hidden border border-hairline hover:border-cyan bg-navy"><img src="assets/mascot-mini-bot-3d.jpg" alt="Mini-Bot" class="w-full h-full object-cover" /></button>
+            <button onclick="selectWebMascot('pulse_orb', 'assets/mascot-pulse-orb-3d.jpg', 'Pulse-Orb 3D — Gyroscopic Audio Core', 'ORB')" title="Pulse-Orb 3D" class="w-9 h-9 rounded-lg overflow-hidden border border-hairline hover:border-cyan bg-navy"><img src="assets/mascot-pulse-orb-3d.jpg" alt="Pulse-Orb" class="w-full h-full object-cover" /></button>
           </div>
         </div>
       </div>
@@ -670,6 +678,14 @@
     }
 
     let kitsuneHappy = false;
+    function selectWebMascot(id, src, title, tag) {
+      document.getElementById('kitsune-hero-3d').src = src;
+      document.getElementById('notch-idle-mascot-img').src = src;
+      document.getElementById('notch-idle-mascot-tag').textContent = tag;
+      const titleEl = document.querySelector('#kitsune-hero-3d-wrap + div .font-bold');
+      if (titleEl) titleEl.textContent = title;
+      setIdleMode('kitsune');
+    }
     function toggleKitsuneMood() {
       kitsuneHappy = !kitsuneHappy;
       const wrap = document.getElementById('kitsune-hero-3d-wrap');

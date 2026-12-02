@@ -144,6 +144,36 @@
     #fal-notch.companion #companion-view { display: flex; }
     #fal-notch.expanded #companion-view { display: none; }
 
+    @keyframes microFloat {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-1.5px) scale(1.06); }
+    }
+    @keyframes microBlink {
+      0%, 92%, 100% { filter: brightness(1); transform: scaleY(1); }
+      96% { filter: brightness(1.18); transform: scaleY(0.84); }
+    }
+    .mini-mascot-wrap {
+      width: 25px;
+      height: 25px;
+      border-radius: 7px;
+      overflow: hidden;
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.25);
+      background: #050A14;
+      animation: microFloat 2.4s ease-in-out infinite;
+    }
+    .mini-mascot-wrap.charging {
+      border-color: #38BDF8;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.55);
+    }
+    .mini-mascot-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 24%;
+      animation: microBlink 4.6s infinite;
+    }
+
     /* Compact Media & Banner Bar */
     #compact-bar {
       display: none;
@@ -335,26 +365,11 @@
         </div>
       </div>
 
-      <!-- COMPANION MODE (NO SIDE INDICATORS) -->
+      <!-- COMPANION MODE (TINY ANIMATED 3D MICRO-COMPANION) -->
       <div id="companion-view" onclick="wakeSleepCompanion()">
-        <!-- Kitsune SVG -->
-        <svg id="svg-kitsune" width="96" height="28" viewBox="0 0 104 32" fill="none" style="display:none;">
-          <path d="M27 4L41 12L31 19Z" fill="#162442" stroke="#2C4675" stroke-width="1.1"/>
-          <path d="M77 4L63 12L73 19Z" fill="#162442" stroke="#2C4675" stroke-width="1.1"/>
-          <path d="M30 7L38 12L33 16Z" fill="#38BDF8" fill-opacity="0.32"/>
-          <path d="M74 7L66 12L71 16Z" fill="#38BDF8" fill-opacity="0.32"/>
-          <path d="M34 11C44 6 60 6 70 11L66.5 22.5L52 27.5L37.5 22.5Z" fill="#0E1729" stroke="#243963" stroke-width="1.1"/>
-          <rect x="38.5" y="11.5" width="27" height="9.5" rx="4" fill="#03060C" stroke="#1C2D4D" stroke-width="0.8"/>
-          <g id="kitsune-eyes-normal" class="kitsune-blink">
-            <path d="M41.5 15L48 16L43.5 18Z" fill="#38BDF8"/>
-            <path d="M62.5 15L56 16L60.5 18Z" fill="#38BDF8"/>
-          </g>
-          <g id="kitsune-eyes-charging" style="display:none;">
-            <path d="M41.5 17.5 Q45 13 48.5 17.5" stroke="#38BDF8" stroke-width="1.7" stroke-linecap="round" fill="none"/>
-            <path d="M55.5 17.5 Q59 13 62.5 17.5" stroke="#38BDF8" stroke-width="1.7" stroke-linecap="round" fill="none"/>
-          </g>
-          <path d="M50 22.5L54 22.5L52 24.5Z" fill="#94A3B8"/>
-        </svg>
+        <div id="mini-mascot-3d" class="mini-mascot-wrap" style="display:none;">
+          <img id="mini-mascot-img" src="assets/kitsune-3d-mascot.jpg" alt="3D Micro Companion" />
+        </div>
 
         <!-- Dojutsu SVG (Sasuke EMS + Glossy Rinnegan) -->
         <svg id="svg-dojutsu" width="100" height="28" viewBox="0 0 100 30" fill="none" style="display:none;">
@@ -717,11 +732,28 @@
       apiAction({ action: 'awaken_anim', duration: 25 });
     }
 
+    const MASCOT_ASSETS = {
+      kitsune: 'assets/kitsune-3d-mascot.jpg',
+      kuro_neko: 'assets/mascot-kuro-neko-3d.jpg',
+      aegis_owl: 'assets/mascot-aegis-owl-3d.jpg',
+      mini_bot: 'assets/mascot-mini-bot-3d.jpg',
+      pulse_orb: 'assets/mascot-pulse-orb-3d.jpg',
+    };
+
     function showCompanion(mode, durationSec) {
       clearTimeout(companionTimeout);
       if (isHovered || mode === 'off') return;
-      document.getElementById('svg-kitsune').style.display = mode === 'kitsune' ? 'block' : 'none';
-      document.getElementById('svg-dojutsu').style.display = mode === 'kitsune' ? 'none' : 'block';
+      const miniBox = document.getElementById('mini-mascot-3d');
+      const miniImg = document.getElementById('mini-mascot-img');
+      const dojSvg = document.getElementById('svg-dojutsu');
+      if (mode === 'dojutsu') {
+        miniBox.style.display = 'none';
+        dojSvg.style.display = 'block';
+      } else {
+        miniImg.src = MASCOT_ASSETS[mode] || MASCOT_ASSETS.kitsune;
+        miniBox.style.display = 'block';
+        dojSvg.style.display = 'none';
+      }
       notch.classList.add('companion');
       companionTimeout = setTimeout(() => {
         notch.classList.remove('companion');
@@ -787,10 +819,10 @@
       document.getElementById('idle-bat-fill').style.background =
         st.battery.percent <= 20 && !st.battery.plugged ? '#DE3730' : '#22C55E';
 
-      // Kitsune Battery Mood
+      // 3D Companion Battery Mood
       const charging = Boolean(st.battery.plugged) && st.config?.battery_moods !== false;
-      document.getElementById('kitsune-eyes-normal').style.display = charging ? 'none' : 'block';
-      document.getElementById('kitsune-eyes-charging').style.display = charging ? 'block' : 'none';
+      const miniBox = document.getElementById('mini-mascot-3d');
+      if (miniBox) miniBox.classList.toggle('charging', charging);
 
       // Today Tasks
       const taskBox = document.getElementById('list-tasks');

@@ -187,6 +187,39 @@
     .seg-btn:hover { color: #F8FAFC; border-color: #243963; }
     .seg-btn.active { background: #38BDF8; color: #050A14; border-color: #38BDF8; font-weight: 700; }
 
+    .mascot-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .mascot-card {
+      background: linear-gradient(180deg, #15223D 0%, #0E1729 100%);
+      border: 1px solid #1C2D4D;
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: border-color 140ms ease, transform 120ms ease;
+    }
+    .mascot-card:hover { border-color: #36578E; transform: translateY(-1px); }
+    .mascot-card.active {
+      border: 1.5px solid #38BDF8;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.22);
+    }
+    .mascot-card img {
+      width: 64px;
+      height: 64px;
+      border-radius: 14px;
+      object-fit: cover;
+      border: 1px solid #243963;
+      background: #050A14;
+    }
+    .mascot-card-name { font-size: 12.5px; font-weight: 700; color: #F8FAFC; }
+    .mascot-card-role { font-size: 10.5px; color: #94A3B8; text-align: center; }
+
     .toggle {
       width: 44px; height: 24px; border-radius: 12px;
       background: #050A14; border: 1.2px solid #243963;
@@ -296,14 +329,44 @@
 
         <!-- 3: MASCOT & DOJUTSU -->
         <div data-page="3" class="sec-page">
-          <div class="sec-title">Mascot &amp; Dojutsu</div>
-          <div class="sec-sub">Pilih karakter animasi di tengah notch hitam polos dan mood baterai.</div>
+          <div class="sec-title">3D Mascots &amp; Mini Companions</div>
+          <div class="sec-sub">Pilih maskot 3D yang tampil sebagai animasi mungil (25px) di tengah bezel FAL Notch.</div>
+          <div class="mascot-grid">
+            <button class="mascot-card seg-btn" data-cfg="idle_anim_mode" data-val="kitsune" onclick="setCfg('idle_anim_mode','kitsune'); testAnim('kitsune')">
+              <img src="assets/kitsune-3d-mascot.jpg" alt="Cyber-Kitsune 3D" />
+              <div class="mascot-card-name">Cyber-Kitsune 3D</div>
+              <div class="mascot-card-role">Maskot Utama FAL</div>
+            </button>
+            <button class="mascot-card seg-btn" data-cfg="idle_anim_mode" data-val="kuro_neko" onclick="setCfg('idle_anim_mode','kuro_neko'); testAnim('kuro_neko')">
+              <img src="assets/mascot-kuro-neko-3d.jpg" alt="Kuro-Neko 3D" />
+              <div class="mascot-card-name">Kuro-Neko 3D</div>
+              <div class="mascot-card-role">Stealth Cyber-Cat</div>
+            </button>
+            <button class="mascot-card seg-btn" data-cfg="idle_anim_mode" data-val="aegis_owl" onclick="setCfg('idle_anim_mode','aegis_owl'); testAnim('aegis_owl')">
+              <img src="assets/mascot-aegis-owl-3d.jpg" alt="Aegis-Owl 3D" />
+              <div class="mascot-card-name">Aegis-Owl 3D</div>
+              <div class="mascot-card-role">Night-Watch Focus</div>
+            </button>
+            <button class="mascot-card seg-btn" data-cfg="idle_anim_mode" data-val="mini_bot" onclick="setCfg('idle_anim_mode','mini_bot'); testAnim('mini_bot')">
+              <img src="assets/mascot-mini-bot-3d.jpg" alt="Mini-Bot 3D" />
+              <div class="mascot-card-name">Mini-Bot 3D</div>
+              <div class="mascot-card-role">Desk Companion Droid</div>
+            </button>
+            <button class="mascot-card seg-btn" data-cfg="idle_anim_mode" data-val="pulse_orb" onclick="setCfg('idle_anim_mode','pulse_orb'); testAnim('pulse_orb')">
+              <img src="assets/mascot-pulse-orb-3d.jpg" alt="Pulse-Orb 3D" />
+              <div class="mascot-card-name">Pulse-Orb 3D</div>
+              <div class="mascot-card-role">Gyroscopic Audio Core</div>
+            </button>
+            <button class="mascot-card seg-btn" data-cfg="idle_anim_mode" data-val="dojutsu" onclick="setCfg('idle_anim_mode','dojutsu'); testAnim('dojutsu')">
+              <img src="assets/dojutsu_dual_eyes.png" alt="Dojutsu HUD" />
+              <div class="mascot-card-name">Dojutsu HUD</div>
+              <div class="mascot-card-role">Sharingan &amp; Rinnegan</div>
+            </button>
+          </div>
           <div class="card">
-            <div><div class="card-title">Idle Companion Mode</div><div class="card-desc">Ganti antara animasi Sharingan &amp; Rinnegan atau Maskot 3D Cyber-Kitsune.</div></div>
+            <div><div class="card-title">Status Companion Notch</div><div class="card-desc">Nonaktifkan animasi maskot idle jika ingin tampilan jam &amp; baterai polos.</div></div>
             <div class="seg-group">
-              <button class="seg-btn" data-cfg="idle_anim_mode" data-val="dojutsu" onclick="setCfg('idle_anim_mode','dojutsu'); testAnim('dojutsu')">Sharingan</button>
-              <button class="seg-btn" data-cfg="idle_anim_mode" data-val="kitsune" onclick="setCfg('idle_anim_mode','kitsune'); testAnim('kitsune')">Kitsune 3D</button>
-              <button class="seg-btn" data-cfg="idle_anim_mode" data-val="off" onclick="setCfg('idle_anim_mode','off')">Mati</button>
+              <button class="seg-btn" data-cfg="idle_anim_mode" data-val="off" onclick="setCfg('idle_anim_mode','off')">Matikan Animasi</button>
             </div>
           </div>
           <div class="card">

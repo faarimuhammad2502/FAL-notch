@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/kitsune-3d-mascot.jpg" alt="FAL Official 3D Cyber-Kitsune Logo" width="132" />
+  <img src="docs/assets/fal-logo-3d.jpg" alt="FAL Official 3D Brand Logo" width="132" />
 </p>
 
 # FAL — Fun Assistant Land
@@ -17,6 +17,14 @@ FAL anchors cleanly to the top-center display bezel with concave hardware ears (
 FAL features **Cyber-Kitsune**, a sculpted 3D Deep Navy cybernetic fox mascot built directly into the top bezel companion slot. Rendered with matte anodized Deep Navy armor, brushed metallic trim, glowing `#38BDF8` inner ears, and a glossy obsidian visor (`#03060C`), Cyber-Kitsune responds dynamically to workspace state:
 
 ![Cyber-Kitsune 3D Mascot Render](docs/assets/kitsune-3d-mascot.jpg)
+
+### Switchable 3D Micro-Companions
+
+Inside **FAL Settings**, switch the animated `25 x 25 px` top-bezel companion between Cyber-Kitsune and four additional studio-rendered 3D companions (plus Dojutsu HUD):
+
+| Cyber-Kitsune 3D (Primary) | Kuro-Neko 3D | Aegis-Owl 3D | Mini-Bot 3D | Pulse-Orb 3D |
+| :---: | :---: | :---: | :---: | :---: |
+| <img src="docs/assets/kitsune-3d-mascot.jpg" width="110" alt="Cyber-Kitsune 3D" /> | <img src="docs/assets/mascot-kuro-neko-3d.jpg" width="110" alt="Kuro-Neko 3D" /> | <img src="docs/assets/mascot-aegis-owl-3d.jpg" width="110" alt="Aegis-Owl 3D" /> | <img src="docs/assets/mascot-mini-bot-3d.jpg" width="110" alt="Mini-Bot 3D" /> | <img src="docs/assets/mascot-pulse-orb-3d.jpg" width="110" alt="Pulse-Orb 3D" /> |
 
 - **Cursor Focus Tracking:** Eyes follow pointer movement cleanly inside the visor.
 - **Natural Blink & Breathing:** Organic idle blink cycle paired with subtle vertical hover kinematics.

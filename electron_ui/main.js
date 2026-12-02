@@ -4,6 +4,11 @@ const fs = require('fs');
 const http = require('http');
 const { spawn } = require('child_process');
 
+app.name = 'FAL';
+app.setName('FAL');
+if (process.platform === 'win32') {
+  app.setAppUserModelId('FAL.DynamicIsland');
+}
 app.commandLine.appendSwitch('no-sandbox');
 
 const FAL_DIR = path.resolve(__dirname, '..');

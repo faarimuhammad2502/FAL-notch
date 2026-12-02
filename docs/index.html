@@ -19,12 +19,12 @@
             mono: ['"JetBrains Mono"', 'Consolas', 'monospace'],
           },
           colors: {
-            navy: '#050A14',
-            abyss: '#091120',
-            slateNavy: '#0E1729',
-            cardTop: '#15223D',
-            hairline: '#1C2D4D',
-            edgeLight: '#243963',
+            navy: '#020409',
+            abyss: '#040812',
+            slateNavy: '#070D1B',
+            cardTop: '#0C152B',
+            hairline: '#131F38',
+            edgeLight: '#1D2F54',
             frost: '#F8FAFC',
             muted: '#94A3B8',
             cyan: '#38BDF8',
@@ -38,8 +38,8 @@
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
     body {
-      background: radial-gradient(circle at 50% 0%, #0E1B33 0%, #050A14 58%);
-      background-color: #050A14;
+      background: radial-gradient(circle at 50% 0%, #081022 0%, #020409 62%);
+      background-color: #020409;
       color: #F8FAFC;
       font-family: 'Segoe UI Variable Display', 'Segoe UI', Inter, system-ui, sans-serif;
       margin: 0;
@@ -534,8 +534,45 @@
           <p class="text-xs text-muted">Daily hydration tracking, 25m/5m focus timers, and live CPU/RAM metrics inside the expanded bezel.</p>
         </div>
         <div class="md:col-span-4 bg-slateNavy border border-hairline rounded-xl p-5 space-y-2">
-          <div class="text-xs font-semibold text-frost">Drop Shelf &amp; JARVIS Bridge</div>
-          <p class="text-xs text-muted">Transit file staging shelf plus local HTTP/socket bridge for instant JARVIS voice assistant status and commands.</p>
+          <div class="text-xs font-semibold text-frost">Drop Shelf &amp; Optional JARVIS Bridge</div>
+          <p class="text-xs text-muted">Transit file staging shelf plus decoupled local UDP bridge (`127.0.0.1:19826` / `19827`) with optional JARVIS auto-start toggle in Settings.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROMO VIDEO & SYSTEM DETAILS -->
+    <section id="video" class="py-16 space-y-8 border-b border-hairline">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <div class="text-[11px] font-mono text-cyan">VIDEO PREVIEW &amp; SYSTEM DETAILS</div>
+          <h2 class="text-2xl font-bold tracking-tight mt-1">FAL Notch in Motion.</h2>
+        </div>
+        <p class="text-xs text-muted max-w-sm">Lihat animasi hover 60 FPS, transisi Solar Arc, kontrol media GSMTC, serta integrasi Settings macOS secara langsung.</p>
+      </div>
+
+      <div class="grid md:grid-cols-12 gap-6 items-start">
+        <div class="md:col-span-7 bg-slateNavy border border-hairline rounded-2xl overflow-hidden shadow-2xl">
+          <video class="w-full aspect-video bg-navy block" controls playsinline preload="metadata" poster="assets/fal-hero-kitsune.png">
+            <source src="assets/FAL-Notch-Promo.mp4" type="video/mp4" />
+            Browser Anda belum mendukung pemutar video HTML5.
+          </video>
+        </div>
+        <div class="md:col-span-5 grid gap-3">
+          <div class="bg-slateNavy border border-hairline rounded-xl p-4 space-y-1.5">
+            <div class="text-[11px] font-mono text-cyan">DISPLAY GEOMETRY</div>
+            <div class="text-sm font-semibold text-frost">244&times;38 px Idle &rarr; 560&times;274 px Expanded</div>
+            <p class="text-xs text-muted">Menempel rapi di bezel atas tanpa mengganggu area kerja, dengan fitur otomatis sembunyi saat game atau video layar penuh.</p>
+          </div>
+          <div class="bg-slateNavy border border-hairline rounded-xl p-4 space-y-1.5">
+            <div class="text-[11px] font-mono text-amber">INDEPENDENT LAUNCH</div>
+            <div class="text-sm font-semibold text-frost">Start Menu Ready &amp; Decoupled Services</div>
+            <p class="text-xs text-muted">Dapat dibuka langsung dari Windows Start Menu tanpa membuka EV Desk terlebih dahulu; JARVIS opsional melalui Settings.</p>
+          </div>
+          <div class="bg-slateNavy border border-hairline rounded-xl p-4 space-y-1.5">
+            <div class="text-[11px] font-mono text-cyan">CONTROLS &amp; GESTURES</div>
+            <div class="text-sm font-semibold text-frost">Hover Reveal &bull; Wheel Volume &bull; Drag Drop</div>
+            <p class="text-xs text-muted">Putar roda mouse di atas notch untuk volume Windows, atau tarik file ke Drop Shelf untuk transit cepat.</p>
+          </div>
         </div>
       </div>
     </section>

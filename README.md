@@ -6,6 +6,8 @@
 
 A GPU-accelerated Dynamic Island desktop utility for Windows 11, powered by an **Electron 33** compositing shell and a **Python** local backend (`127.0.0.1:5056`).
 
+> **Live Web Showcase & Promo Video:** [faarimuhammad2502.github.io/FAL-notch](https://faarimuhammad2502.github.io/FAL-notch/) (`docs/index.html` + `docs/assets/FAL-Notch-Promo.mp4`)
+
 FAL anchors cleanly to the top-center display bezel with concave hardware ears (`244 x 38 px` idle, `560 x 274 px` expanded on cursor hover) and provides instant access to your daily agenda, clipboard history, live prayer schedule with an animated Solar Arc horizon, Windows GSMTC media playback with synced LRCLIB lyrics, hydration telemetry, drag-and-drop file staging, JARVIS AI bridge, a reactive 3D Cyber-Kitsune companion, and a standalone `960 x 620 px` macOS-styled Settings window.
 
 ![FAL Notch Hero with 3D Cyber-Kitsune Mascot](docs/assets/fal-hero-kitsune.png)

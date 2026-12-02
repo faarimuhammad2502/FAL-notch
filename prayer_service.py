@@ -3,13 +3,23 @@ import json
 import math
 import time
 import threading
+import urllib.parse
 import urllib.request
 from datetime import datetime, date
 from typing import Optional, Callable, Dict
 
 CACHE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "prayer_cache.json")
 
-def calculate_prayer_times(lat: float, lon: float, tz: int = 7, target_date: Optional[date] = None) -> Dict[str, str]:
+def _system_utc_offset() -> float:
+    try:
+        off = datetime.now().astimezone().utcoffset()
+        if off is not None:
+            return round(off.total_seconds() / 3600.0, 2)
+    except Exception:
+        pass
+    return 7.0
+
+def calculate_prayer_times(lat: float, lon: float, tz: float = 7.0, target_date: Optional[date] = None) -> Dict[str, str]:
     """Menghitung waktu sholat presisi standar Kemenag RI secara matematis & offline."""
     if target_date is None:
         target_date = date.today()
@@ -71,7 +81,8 @@ class PrayerScheduleManager:
         self.city = "Indonesia"
         self.latitude = -6.2349  # Default Bekasi / Jabodetabek
         self.longitude = 106.9896
-        self.timezone = 7
+        self.timezone = _system_utc_offset()
+        self.manual_mode = False
         self.schedule = {}
         self.running = False
         self.thread = None
@@ -87,7 +98,8 @@ class PrayerScheduleManager:
                     self.city = data.get("city", self.city)
                     self.latitude = float(data.get("lat", self.latitude))
                     self.longitude = float(data.get("lon", self.longitude))
-                    self.timezone = int(data.get("tz", self.timezone))
+                    self.timezone = float(data.get("tz", self.timezone))
+                    self.manual_mode = bool(data.get("manual_mode", False))
             except Exception:
                 pass
         self._recalculate()
@@ -99,7 +111,8 @@ class PrayerScheduleManager:
                     "city": self.city,
                     "lat": self.latitude,
                     "lon": self.longitude,
-                    "tz": self.timezone
+                    "tz": self.timezone,
+                    "manual_mode": self.manual_mode,
                 }, f, indent=2)
         except Exception:
             pass
@@ -115,13 +128,106 @@ class PrayerScheduleManager:
                 return name, t
         return "Subuh", self.schedule.get("Subuh", "--:--")
 
-    def update_location_network(self):
-        """Deteksi lokasi otomatis via IP (berubah otomatis saat berpindah tempat/koneksi)."""
+    @staticmethod
+    def _parse_ipapi_offset(raw_off) -> float:
+        try:
+            s = str(raw_off or "").strip()
+            if len(s) >= 5 and s[0] in ("+", "-"):
+                sign = 1 if s[0] == "+" else -1
+                hh = int(s[1:3])
+                mm = int(s[3:5])
+                return round(sign * (hh + mm / 60.0), 2)
+        except Exception:
+            pass
+        return _system_utc_offset()
+
+    def set_manual_location(self, city_query: str):
+        """Atur lokasi sholat secara manual berdasarkan nama kota di seluruh dunia."""
+        q = (city_query or "").strip()
+        if not q:
+            return False, "Nama kota tidak boleh kosong."
+        try:
+            geo_url = (
+                "https://geocoding-api.open-meteo.com/v1/search?"
+                + urllib.parse.urlencode({"name": q, "count": 1, "language": "en", "format": "json"})
+            )
+            req = urllib.request.Request(geo_url, headers={"User-Agent": "FAL-Notch/2.1"})
+            with urllib.request.urlopen(req, timeout=6) as resp:
+                geo = json.loads(resp.read().decode("utf-8"))
+            results = geo.get("results") or []
+            if not results:
+                return False, f"Kota '{q}' tidak ditemukan."
+            top = results[0]
+            lat = float(top["latitude"])
+            lon = float(top["longitude"])
+            name = top.get("name", q)
+            country = top.get("country", "")
+            label = f"{name}, {country}" if country else name
+
+            # Resolve exact UTC offset (including DST) without external tzdata
+            tz_off = _system_utc_offset()
+            try:
+                tz_url = (
+                    "https://api.open-meteo.com/v1/forecast?"
+                    + urllib.parse.urlencode({"latitude": lat, "longitude": lon, "timezone": "auto"})
+                )
+                req_tz = urllib.request.Request(tz_url, headers={"User-Agent": "FAL-Notch/2.1"})
+                with urllib.request.urlopen(req_tz, timeout=5) as r_tz:
+                    tz_data = json.loads(r_tz.read().decode("utf-8"))
+                if "utc_offset_seconds" in tz_data:
+                    tz_off = round(float(tz_data["utc_offset_seconds"]) / 3600.0, 2)
+            except Exception:
+                pass
+
+            self.city = label
+            self.latitude = lat
+            self.longitude = lon
+            self.timezone = tz_off
+            self.manual_mode = True
+            self.alerted_today.clear()
+            self._save_cache()
+            self._recalculate()
+            return True, f"Lokasi diatur ke {label} (UTC{tz_off:+g})"
+        except Exception as exc:
+            return False, f"Gagal mencari kota: {exc}"
+
+    def update_location_network(self, force: bool = False):
+        """Deteksi lokasi otomatis via IP (mendukung seluruh zona waktu dunia)."""
+        if self.manual_mode and not force:
+            return False
+        if force:
+            self.manual_mode = False
+
         endpoints = [
-            ("https://ipapi.co/json/", lambda d: (d.get("city") or d.get("region"), float(d.get("latitude")), float(d.get("longitude")), 7)),
-            ("http://ip-api.com/json/", lambda d: (d.get("city"), float(d.get("lat")), float(d.get("lon")), 7))
+            (
+                "https://ipwho.is/",
+                lambda d: (
+                    f"{d.get('city')}, {d.get('country')}" if d.get("city") and d.get("country") else (d.get("city") or d.get("region")),
+                    float(d.get("latitude")),
+                    float(d.get("longitude")),
+                    round(float((d.get("timezone") or {}).get("offset", _system_utc_offset() * 3600)) / 3600.0, 2),
+                ),
+            ),
+            (
+                "https://ipapi.co/json/",
+                lambda d: (
+                    f"{d.get('city')}, {d.get('country_name')}" if d.get("city") and d.get("country_name") else (d.get("city") or d.get("region")),
+                    float(d.get("latitude")),
+                    float(d.get("longitude")),
+                    self._parse_ipapi_offset(d.get("utc_offset")),
+                ),
+            ),
+            (
+                "http://ip-api.com/json/?fields=status,city,country,lat,lon,offset",
+                lambda d: (
+                    f"{d.get('city')}, {d.get('country')}" if d.get("city") and d.get("country") else d.get("city"),
+                    float(d.get("lat")),
+                    float(d.get("lon")),
+                    round(float(d.get("offset", _system_utc_offset() * 3600)) / 3600.0, 2),
+                ),
+            ),
         ]
-        
+
         for url, parser in endpoints:
             try:
                 req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"})
@@ -133,9 +239,10 @@ class PrayerScheduleManager:
                         self.latitude = lat
                         self.longitude = lon
                         self.timezone = tz
+                        self.manual_mode = False
                         self._save_cache()
                         self._recalculate()
-                        print(f"[Prayer Service] Lokasi diperbarui: {self.city} ({self.latitude:.4f}, {self.longitude:.4f})")
+                        print(f"[Prayer Service] Lokasi diperbarui: {self.city} ({self.latitude:.4f}, {self.longitude:.4f}, UTC{self.timezone:+g})")
                         return True
             except Exception:
                 continue

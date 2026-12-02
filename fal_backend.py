@@ -383,6 +383,10 @@ class FALBackendState:
                 },
                 "prayer": {
                     "city": self.prayer_manager.city,
+                    "lat": round(self.prayer_manager.latitude, 4),
+                    "lon": round(self.prayer_manager.longitude, 4),
+                    "tz": self.prayer_manager.timezone,
+                    "manual_mode": self.prayer_manager.manual_mode,
                     "next_name": next_name,
                     "countdown": countdown_str,
                     "schedule": self.prayer_manager.schedule,
@@ -478,7 +482,9 @@ class FALBackendState:
         elif act == "shelf_clear":
             self.shelf_files.clear()
         elif act == "prayer_refresh":
-            threading.Thread(target=self.prayer_manager.update_location_network, daemon=True).start()
+            self.prayer_manager.update_location_network(force=True)
+        elif act == "prayer_set_city":
+            self.prayer_manager.set_manual_location(body.get("city", ""))
         elif act == "quick_snip":
             try:
                 subprocess.Popen(["explorer.exe", "ms-screenclip:"])

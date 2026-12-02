@@ -554,9 +554,18 @@
             <div><div class="card-title">Pause Music on Adzan</div><div class="card-desc">Jeda pemutaran musik otomatis ketika masuk waktu sholat.</div></div>
             <button class="toggle" data-tog="pause_music_adzan" onclick="toggleCfg('pause_music_adzan')"><div class="toggle-knob"></div></button>
           </div>
-          <div class="card">
-            <div><div class="card-title">Sinkronisasi Lokasi Kota</div><div class="card-desc">Perbarui jadwal sholat &amp; posisi Solar Arc sesuai kota terkini.</div></div>
-            <button class="seg-btn active" onclick="action({action:'prayer_refresh'})">Refresh Lokasi</button>
+          <div class="card" style="flex-direction:column;align-items:stretch;gap:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+              <div>
+                <div class="card-title">Lokasi Jadwal Sholat</div>
+                <div class="card-desc" id="prayer-loc-label">Mendeteksi lokasi terkini...</div>
+              </div>
+              <button class="seg-btn active" onclick="action({action:'prayer_refresh'})">Auto-Detect (IP)</button>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <input id="inp-prayer-city" type="text" class="search-box" style="flex:1;" placeholder="Atur kota manual (contoh: Jakarta, Bandung, Tokyo, London)..." onkeydown="if(event.key==='Enter') setPrayerCity()" />
+              <button class="seg-btn active" onclick="setPrayerCity()">Set Lokasi</button>
+            </div>
           </div>
         </div>
 
@@ -661,6 +670,13 @@
         window.falAPI.applyScale(p);
       }
     }
+    async function setPrayerCity() {
+      const inp = document.getElementById('inp-prayer-city');
+      const city = (inp?.value || '').trim();
+      if (!city) return;
+      document.getElementById('prayer-loc-label').textContent = `Mencari lokasi "${city}"...`;
+      await action({ action: 'prayer_set_city', city });
+    }
     function toggleCfg(key) {
       if (!curState) return;
       setCfg(key, !curState.config[key]);
@@ -693,6 +709,13 @@
       const slider = document.getElementById('scale-slider');
       if (slider) slider.value = String(sc);
       previewScale(sc);
+      if (st.prayer) {
+        const tz = Number(st.prayer.tz ?? 7);
+        const tzStr = `UTC${tz >= 0 ? '+' : ''}${tz}`;
+        const modeStr = st.prayer.manual_mode ? 'Manual' : 'Auto IP';
+        const lbl = document.getElementById('prayer-loc-label');
+        if (lbl) lbl.textContent = `${st.prayer.city || '—'} (${st.prayer.lat}, ${st.prayer.lon} • ${tzStr} • ${modeStr})`;
+      }
       const bl = document.getElementById('inp-blacklist');
       if (document.activeElement !== bl && Array.isArray(st.config.blacklist)) {
         bl.value = st.config.blacklist.join(', ');

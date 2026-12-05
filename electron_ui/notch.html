@@ -30,36 +30,43 @@
     #fal-notch {
       position: relative;
       pointer-events: auto;
-      width: 228px;
-      height: 38px;
-      background: linear-gradient(180deg, #050A14 0%, #081020 72%, #0D1628 100%);
+      width: 210px;
+      height: 36px;
+      background: linear-gradient(180deg, #030712 0%, #050B18 72%, #081124 100%);
       border-radius: 0 0 18px 18px;
       box-shadow:
-        0 12px 32px rgba(0, 0, 0, 0.72),
-        0 3px 10px rgba(0, 0, 0, 0.55),
-        inset 0 -1px 0 rgba(148, 163, 184, 0.22);
+        0 14px 32px rgba(1, 3, 8, 0.92),
+        0 28px 56px rgba(1, 3, 8, 0.8),
+        inset 0 -1px 0 rgba(56, 189, 248, 0.14);
       transition:
-        width 260ms cubic-bezier(0.16, 1, 0.3, 1),
-        height 260ms cubic-bezier(0.16, 1, 0.3, 1),
-        border-radius 260ms cubic-bezier(0.16, 1, 0.3, 1),
+        width 360ms cubic-bezier(0.22, 1, 0.36, 1),
+        height 360ms cubic-bezier(0.22, 1, 0.36, 1),
+        border-radius 360ms cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 300ms ease,
         opacity 180ms ease;
+      will-change: width, height;
       overflow: visible;
     }
 
     #fal-notch.media-compact {
-      width: 400px;
-      height: 38px;
+      width: 380px;
+      height: 36px;
       border-radius: 0 0 18px 18px;
     }
     #fal-notch.banner-compact {
       width: 410px;
-      height: 38px;
+      height: 36px;
       border-radius: 0 0 18px 18px;
     }
     #fal-notch.expanded {
-      width: 664px;
-      height: 282px;
+      width: 620px;
+      height: 270px;
       border-radius: 0 0 22px 22px;
+      background: linear-gradient(180deg, #030712 0%, #050B18 72%, #081124 100%);
+      box-shadow:
+        0 14px 32px rgba(1, 3, 8, 0.92),
+        0 28px 56px rgba(1, 3, 8, 0.8),
+        inset 0 -1px 0 rgba(56, 189, 248, 0.14);
     }
     #fal-notch.hidden-fs {
       opacity: 0;
@@ -90,18 +97,19 @@
     .ear-l, .ear-r {
       position: absolute;
       top: 0;
-      width: 10px;
-      height: 10px;
+      width: 18px;
+      height: 18px;
       pointer-events: none;
     }
-    .ear-l { left: -10px; }
-    .ear-r { right: -10px; transform: scaleX(-1); }
+    .ear-l { left: -18px; }
+    .ear-r { right: -18px; transform: scaleX(-1); }
+    .ear-l path, .ear-r path { fill: #030712; }
 
     /* Idle Content */
     #idle-view {
       width: 100%;
       height: 100%;
-      padding: 0 16px;
+      padding: 0 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -112,7 +120,7 @@
 
     #idle-clock {
       font-size: 15px;
-      font-weight: 800;
+      font-weight: 700;
       color: #F8FAFC;
       font-variant-numeric: tabular-nums;
       letter-spacing: 0.3px;
@@ -120,15 +128,15 @@
     .bat-wrap { display: flex; align-items: center; gap: 6px; }
     #idle-bat-pct {
       font-size: 12px;
-      font-weight: 700;
-      color: #F8FAFC;
+      font-weight: 600;
+      color: #94A3B8;
       font-variant-numeric: tabular-nums;
     }
     .bat-pill {
       width: 22px;
-      height: 12px;
+      height: 11px;
       border-radius: 3.5px;
-      border: 1.3px solid #64748B;
+      border: 1px solid #1E3359;
       background: #091120;
       padding: 1.5px;
       position: relative;
@@ -138,14 +146,15 @@
     .bat-fill {
       height: 100%;
       width: 80%;
-      border-radius: 2px;
-      background: #22C55E;
+      border-radius: 1.5px;
+      background: #38BDF8;
+      box-shadow: 0 0 6px rgba(56, 189, 248, 0.6);
       transition: width 300ms ease, background 300ms ease;
     }
     .bat-nub {
-      width: 2px;
+      width: 1.5px;
       height: 5px;
-      background: #64748B;
+      background: #1E3359;
       border-radius: 0 1px 1px 0;
       position: absolute;
       right: -3px;
@@ -199,28 +208,37 @@
       display: none;
       width: 100%;
       height: 100%;
-      padding: 0 16px;
+      padding: 0 14px;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      transform: translateY(-3px) scale(0.98);
+      transform-origin: center top;
     }
     #fal-notch.media-compact #compact-bar,
-    #fal-notch.banner-compact #compact-bar { display: flex; }
+    #fal-notch.banner-compact #compact-bar {
+      display: flex;
+      animation: compactReveal 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
     #fal-notch.expanded #compact-bar { display: none; }
+
+    @keyframes compactReveal {
+      from { opacity: 0; transform: translateY(-3px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
 
     .cb-pill {
       flex: 1;
-      height: 24px;
-      background: linear-gradient(180deg, #111D33 0%, #091120 100%);
-      border-top: 1px solid #243963;
-      border-bottom: 1px solid #03060C;
+      height: 22px;
+      background: transparent;
+      border: none;
       border-radius: 12px;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 0 12px;
+      padding: 0 6px;
       font-size: 12.5px;
-      font-weight: 700;
+      font-weight: 600;
       color: #F8FAFC;
       white-space: nowrap;
       overflow: hidden;
@@ -237,33 +255,44 @@
     .eq-b:nth-child(3) { animation-delay: 0.36s; }
     .eq-b:nth-child(4) { animation-delay: 0.12s; }
 
+    .eq-bars { display: flex; align-items: flex-end; gap: 2.5px; height: 18px; flex-shrink: 0; }
+    .eq-bar { width: 3px; background: #38BDF8; border-radius: 2px; animation: eqPulse 0.85s ease-in-out infinite alternate; }
+    .eq-bar:nth-child(1) { height: 7px; animation-delay: 0s; }
+    .eq-bar:nth-child(2) { height: 16px; animation-delay: 0.2s; }
+    .eq-bar:nth-child(3) { height: 11px; animation-delay: 0.4s; }
+    .eq-bar:nth-child(4) { height: 14px; animation-delay: 0.15s; }
+    .eq-bars.paused .eq-bar { animation-play-state: paused; opacity: 0.3; }
+
     /* Expanded Dashboard */
     #expanded-view {
       opacity: 0;
       pointer-events: none;
       width: 100%;
       height: 100%;
-      padding: 12px 16px 10px;
+      padding: 12px 14px 10px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      transition: opacity 160ms ease-out;
+      transform: translateY(-5px) scale(0.985);
+      transform-origin: top center;
+      transition: opacity 180ms ease-out, transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
     }
     #fal-notch.expanded #expanded-view {
       opacity: 1;
       pointer-events: auto;
-      transition: opacity 200ms ease-out 70ms;
+      transform: translateY(0) scale(1);
+      transition: opacity 220ms ease-out 50ms, transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .tab-pane {
       display: none;
       flex: 1;
       overflow: hidden;
-      animation: tabFadeIn 160ms cubic-bezier(0.16, 1, 0.3, 1);
+      animation: tabFadeIn 240ms cubic-bezier(0.22, 1, 0.36, 1);
     }
     .tab-pane.active { display: flex; flex-direction: column; }
     @keyframes tabFadeIn {
-      from { opacity: 0; transform: translateY(4px); }
+      from { opacity: 0; transform: translateY(7px) scale(0.99); }
       to { opacity: 1; transform: translateY(0); }
     }
 
@@ -282,10 +311,11 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      transition: transform 80ms ease, color 120ms ease, border-color 120ms ease;
+      transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
     }
-    .keycap:hover { color: #F8FAFC; border-top-color: #38BDF8; }
+    .keycap:hover { color: #F8FAFC; border-top-color: #38BDF8; transform: translateY(-1px); }
     .keycap:active { transform: translateY(1px); }
+    .keycap:focus-visible { outline: 2px solid #38BDF8; outline-offset: 2px; }
     .keycap.active {
       background: linear-gradient(180deg, #162B4D 0%, #0E1729 100%);
       border-top-color: #38BDF8;
@@ -297,6 +327,15 @@
       background: #091120;
       border: 1px solid #1C2D4D;
       border-radius: 8px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+      }
     }
 
     input[type="text"], select {
@@ -321,8 +360,274 @@
       border-top: 1px solid #1C2D4D;
     }
     .dock-tabs { display: flex; gap: 5px; flex: 1; justify-content: center; }
-    .dock-tab { height: 26px; padding: 0 10px; }
+    .dock-tab { height: 26px; padding: 0 8px; }
     .dock-icon { width: 26px; height: 26px; font-size: 12px; }
+
+    /* FAL v2 reference finish: machined navy surfaces and crisp cyan edge light. */
+    .tabular { font-variant-numeric: tabular-nums; }
+    .mono { font-family: 'JetBrains Mono', 'Cascadia Code', monospace; }
+
+    .keycap {
+      background: linear-gradient(180deg, #0E1B33 0%, #070E1D 100%);
+      border-top: 1px solid #1E3359;
+      border-left: 1px solid #101D36;
+      border-right: 1px solid #101D36;
+      border-bottom: 2px solid #010308;
+      border-radius: 7px;
+      box-shadow: 0 4px 10px rgba(1, 3, 8, 0.75);
+    }
+    .keycap:hover {
+      background: linear-gradient(180deg, #132342 0%, #0A1326 100%);
+      border-top-color: #38BDF8;
+      color: #F8FAFC;
+    }
+    .keycap:active {
+      transform: translateY(1px);
+      border-bottom-width: 1px;
+    }
+    .keycap.active {
+      background: linear-gradient(180deg, #13284D 0%, #0A152B 100%);
+      border-top-color: rgba(56, 189, 248, 0.55);
+      color: #38BDF8;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.2), 0 3px 8px rgba(1, 3, 8, 0.8);
+    }
+
+    .navy-card, .task-row, .p-card, .meter-pill {
+      background: #081020;
+      border: 1px solid #13223E;
+      border-top-color: #1E3359;
+    }
+
+    /* Bottom Dock */
+    .dock {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding-top: 7px;
+      border-top: 1px solid #13223E;
+    }
+    .dock-group { display: flex; align-items: center; gap: 4px; }
+    .dock-tabs { display: flex; gap: 4px; flex: 1; justify-content: center; }
+    .dock-tab { height: 26px; padding: 0 9px; border-radius: 7px; font-size: 11px; }
+    .dock-icon { width: 26px; height: 26px; font-size: 12px; }
+    .dock-divider { width: 1px; height: 16px; background: #13223E; margin: 0 3px; }
+
+    /* Today */
+    .today-grid { display: flex; gap: 0; height: 100%; }
+    .cal-col {
+      width: 42%;
+      padding-right: 12px;
+      border-right: 1px solid #13223E;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .cal-head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; color: #F8FAFC; }
+    .cal-nav {
+      width: 22px; height: 22px;
+      border: none; background: transparent;
+      color: #94A3B8; font-size: 16px; line-height: 1;
+      cursor: pointer; border-radius: 6px;
+    }
+    .cal-nav:hover { color: #38BDF8; background: #0E1B33; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; font-size: 12px; font-variant-numeric: tabular-nums; }
+    .cal-day-hdr { color: #64748B; font-weight: 600; font-size: 10.5px; }
+    .cal-cell { width: 22px; height: 22px; line-height: 22px; margin: 0 auto; border-radius: 999px; color: #F8FAFC; }
+    .cal-cell.muted { color: #475569; }
+    .cal-cell.today { background: #38BDF8; color: #030712; font-weight: 700; box-shadow: 0 0 8px rgba(56, 189, 248, 0.55); }
+
+    .tasks-col { width: 58%; padding-left: 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 7px; min-width: 0; }
+    .scroll-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin: 2px 0; padding-right: 2px; }
+    .scroll-list::-webkit-scrollbar { width: 3px; }
+    .scroll-list::-webkit-scrollbar-thumb { background: #1E3359; border-radius: 2px; }
+    .task-row {
+      display: flex; align-items: center; gap: 8px;
+      border-radius: 8px; padding: 7px 10px; font-size: 12.5px; font-weight: 600;
+    }
+    .task-check { width: 14px; height: 14px; border-radius: 7px; border: 1.5px solid #38BDF8; cursor: pointer; flex-shrink: 0; }
+    .task-check.done { background: #38BDF8; box-shadow: 0 0 8px rgba(56, 189, 248, 0.4); }
+    .task-txt { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .task-txt.done { text-decoration: line-through; color: #64748B; }
+    .task-del { color: #64748B; cursor: pointer; font-size: 11px; border: none; background: none; }
+    .task-del:hover { color: #DE3730; }
+    .task-add-bar { display: flex; gap: 6px; }
+    .task-add-bar input { flex: 1; height: 26px; padding: 0 10px; }
+
+    .seg-switch { display: inline-flex; background: #02050B; border: 1px solid #13223E; border-radius: 7px; padding: 2px; gap: 2px; }
+    .seg-btn { font-size: 11.5px; font-weight: 600; padding: 3px 10px; border-radius: 5px; border: none; background: transparent; color: #94A3B8; cursor: pointer; }
+    .seg-btn.active { background: #101D38; color: #38BDF8; }
+
+    /* Prayer */
+    .prayer-tab { justify-content: space-between; gap: 8px; }
+    .prayer-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .prayer-city { font-size: 13px; font-weight: 700; color: #F8FAFC; }
+    .prayer-city small { color: #94A3B8; font-weight: 500; font-size: 11.5px; }
+    .countdown-pill {
+      font-size: 11.5px; font-weight: 600; color: #38BDF8;
+      background: #081020; border: 1px solid #13223E;
+      padding: 3px 9px; border-radius: 999px; white-space: nowrap;
+    }
+    .countdown-pill::before {
+      content: '●'; font-size: 7px; margin-right: 6px;
+      vertical-align: 1px; color: #38BDF8;
+    }
+    .arc-hero {
+      height: 96px;
+      border-radius: 10px;
+      background: #060D1D;
+      border: 1px solid #13223E;
+      padding: 6px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .solar-svg { width: 100%; height: 72px; display: block; }
+    .prayer-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
+    .p-card {
+      border-radius: 9px; padding: 7px 9px;
+      display: flex; flex-direction: column; gap: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+    .p-card.next {
+      background: linear-gradient(180deg, #13284D 0%, #0A152B 100%);
+      border-color: rgba(56, 189, 248, 0.55);
+    }
+    .p-name { font-size: 11px; color: #94A3B8; font-weight: 600; }
+    .p-card.next .p-name { color: #38BDF8; }
+    .p-time { font-size: 13px; font-weight: 700; color: #F8FAFC; }
+
+    /* Music */
+    .music-tab { justify-content: space-between; gap: 8px; }
+    .music-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .album-lg {
+      width: 56px; height: 56px; border-radius: 10px;
+      overflow: hidden; border: 1px solid #1E3359; flex-shrink: 0;
+      background: linear-gradient(145deg, #0E1B33 0%, #050B18 100%);
+      display: flex; align-items: center; justify-content: center;
+      color: #38BDF8; font-size: 20px;
+    }
+    .album-lg img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .music-meta { flex: 1; min-width: 0; }
+    .music-title { font-size: 13.5px; font-weight: 700; color: #F8FAFC; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .music-artist { font-size: 11.5px; color: #94A3B8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .progress-row { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+    .progress-track { flex: 1; height: 5px; background: #030712; border: 1px solid #13223E; border-radius: 999px; overflow: hidden; }
+    .progress-fill { width: 0%; height: 100%; background: #38BDF8; border-radius: 999px; transition: width 250ms linear; }
+    .music-controls { display: flex; gap: 5px; flex-shrink: 0; }
+    .music-controls .keycap { width: 26px; height: 26px; border-radius: 13px; font-size: 10px; }
+    .music-controls .keycap.play { width: 30px; height: 30px; border-radius: 15px; }
+    .lyrics-box {
+      flex: 1; min-height: 0;
+      background: #050B18; border: 1px solid #13223E; border-radius: 9px;
+      padding: 8px 14px; text-align: center;
+      display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px;
+    }
+    .lyr-prev, .lyr-next { font-size: 11px; color: #64748B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .lyr-curr { font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .lyr-curr .sky { color: #38BDF8; }
+    .music-foot { display: flex; justify-content: space-between; align-items: center; }
+    .music-foot .keycap { height: 24px; padding: 0 10px; }
+    .sync-group { display: flex; align-items: center; gap: 5px; }
+    #lyr-sync-lbl { font-size: 11px; color: #38BDF8; font-weight: 600; background: #050B18; border: 1px solid #13223E; padding: 3px 8px; border-radius: 6px; }
+
+    /* Timer */
+    .timer-tab { justify-content: space-between; gap: 8px; }
+    .telemetry-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .meter-pill { border-radius: 9px; padding: 8px 12px; display: flex; flex-direction: column; gap: 5px; font-size: 12px; font-weight: 700; }
+    .meter-head { display: flex; justify-content: space-between; }
+    .meter-head span:first-child { color: #94A3B8; }
+    .meter-track { height: 6px; border-radius: 999px; background: #030712; border: 1px solid #13223E; overflow: hidden; }
+    .meter-fill { width: 0%; height: 100%; background: #38BDF8; border-radius: 999px; transition: width 350ms ease; }
+    .focus-card {
+      flex: 1; border-radius: 11px; padding: 14px 18px;
+      background: linear-gradient(180deg, #0E1B33 0%, #070E1D 100%);
+      border-top: 1px solid #1E3359;
+      border-left: 1px solid #101D36;
+      border-right: 1px solid #101D36;
+      border-bottom: 2px solid #010308;
+      box-shadow: 0 4px 10px rgba(1, 3, 8, 0.75);
+      display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .focus-left { display: flex; flex-direction: column; gap: 2px; }
+    .focus-label { font-size: 11px; color: #94A3B8; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; }
+    .focus-time { font-size: 30px; font-weight: 700; color: #F8FAFC; line-height: 1.05; }
+    .focus-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+    .focus-actions .keycap, .focus-tools .keycap { height: 28px; padding: 0 11px; font-size: 11.5px; font-weight: 700; }
+    .focus-tools { display: flex; gap: 6px; justify-content: space-between; }
+    #btn-focus-start { color: #38BDF8; }
+
+    /* Water */
+    .water-tab { justify-content: space-between; gap: 8px; }
+    .water-card {
+      flex: 1; border-radius: 11px; padding: 14px 16px;
+      background: linear-gradient(180deg, #0E1B33 0%, #070E1D 100%);
+      border-top: 1px solid #1E3359;
+      border-left: 1px solid #101D36;
+      border-right: 1px solid #101D36;
+      border-bottom: 2px solid #010308;
+      box-shadow: 0 4px 10px rgba(1, 3, 8, 0.75);
+      display: flex; flex-direction: column; justify-content: center; gap: 12px;
+    }
+    .water-head { display: flex; justify-content: space-between; font-size: 13.5px; font-weight: 700; }
+    #lbl-water { color: #38BDF8; font-variant-numeric: tabular-nums; }
+    .water-track { height: 12px; background: #030712; border: 1px solid #13223E; border-radius: 999px; overflow: hidden; }
+    .water-fill { height: 100%; width: 0%; background: #38BDF8; border-radius: 999px; box-shadow: 0 0 10px rgba(56, 189, 248, 0.5); transition: width 250ms ease; }
+    .water-actions { display: flex; gap: 8px; }
+    .water-actions .keycap { height: 28px; padding: 0 13px; font-size: 12px; }
+    .water-note { font-size: 11.5px; color: #94A3B8; }
+
+    /* Shelf */
+    .shelf-tab { justify-content: space-between; gap: 8px; }
+    .shelf-head { display: flex; justify-content: space-between; align-items: center; }
+    #lbl-shelf { font-size: 13px; font-weight: 700; color: #F8FAFC; }
+    .shelf-head .keycap { height: 22px; padding: 0 10px; font-size: 11.5px; color: #DE3730; }
+    .drop-zone {
+      flex: 1; background: #050B18; border: 1.5px dashed #1E3359; border-radius: 10px;
+      padding: 10px; overflow-y: auto;
+      display: flex; flex-wrap: wrap; align-content: center; align-items: center; justify-content: center; gap: 8px;
+    }
+    .drop-zone .empty { color: #64748B; font-size: 11.5px; text-align: center; margin: auto; }
+    .shelf-chip {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 8px 11px; border-radius: 9px;
+      background: linear-gradient(180deg, #0E1B33 0%, #070E1D 100%);
+      border-top: 1px solid #1E3359;
+      border-left: 1px solid #101D36;
+      border-right: 1px solid #101D36;
+      border-bottom: 2px solid #010308;
+      font-size: 12px; font-weight: 600; color: #F8FAFC;
+      cursor: grab; flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(1, 3, 8, 0.55);
+    }
+    .shelf-chip:active { cursor: grabbing; transform: translateY(1px); }
+    .shelf-chip .ext { color: #38BDF8; font-size: 10px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
+    .shelf-chip .name { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .shelf-chip .chip-x { border: none; background: none; color: #64748B; cursor: pointer; font-size: 10px; line-height: 1; padding: 0 0 0 2px; }
+    .shelf-chip .chip-x:hover { color: #DE3730; }
+
+    /* JARVIS */
+    .jarvis-tab { justify-content: center; }
+    .jarvis-layout { display: flex; align-items: center; gap: 16px; padding-bottom: 4px; }
+    .jarvis-orb {
+      width: 104px; height: 104px; border-radius: 15px;
+      overflow: hidden; border: 1px solid #1E3359; flex-shrink: 0;
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.22);
+      animation: orbOrbit3D 4.8s ease-in-out infinite;
+    }
+    .jarvis-orb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    @keyframes orbOrbit3D {
+      0%, 100% { transform: perspective(500px) rotateY(-10deg) rotateX(6deg) scale(1); box-shadow: 0 0 22px rgba(56, 189, 248, 0.22); }
+      50% { transform: perspective(500px) rotateY(10deg) rotateX(-5deg) scale(1.03); box-shadow: 0 0 34px rgba(56, 189, 248, 0.42); }
+    }
+    .jarvis-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+    .jarvis-state-row { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 700; color: #F8FAFC; }
+    .jarvis-dot { width: 8px; height: 8px; border-radius: 50%; background: #38BDF8; box-shadow: 0 0 10px #38BDF8; flex-shrink: 0; }
+    .jarvis-input-row { display: flex; gap: 8px; background: #050B18; border: 1px solid #13223E; border-radius: 10px; padding: 5px 6px 5px 12px; }
+    #inp-jarvis { flex: 1; min-width: 0; height: 26px; background: transparent; border: none; outline: none; padding: 0; font-size: 12.5px; color: #F8FAFC; }
+    .jarvis-send { height: 28px; padding: 0 14px; border-radius: 7px; font-size: 12px; font-weight: 600; color: #38BDF8; }
+    .jarvis-wake { align-self: flex-start; height: 28px; padding: 0 14px; border-radius: 8px; font-size: 12px; font-weight: 600; color: #F8FAFC; }
+    #jarvis-subtext { font-size: 11.5px; color: #94A3B8; line-height: 1.45; }
 
     /* Today Layout */
     .today-grid { display: flex; gap: 14px; height: 100%; }
@@ -364,6 +669,22 @@
 
     @keyframes blinkEyes { 0%, 92%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }
     .kitsune-blink { transform-origin: center; transform-box: fill-box; animation: blinkEyes 4.2s infinite; }
+
+    /* Final cascade overrides (base layout rules are declared above) */
+    .today-grid { display: flex; gap: 0; height: 100%; }
+    .cal-col { width: 42%; padding-right: 12px; border-right: 1px solid #13223E; display: flex; flex-direction: column; justify-content: space-between; }
+    .cal-head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; color: #F8FAFC; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; font-size: 12px; }
+    .cal-day-hdr { color: #64748B; font-weight: 600; font-size: 10.5px; }
+    .cal-cell { width: 22px; height: 22px; line-height: 22px; margin: 0 auto; border-radius: 999px; color: #F8FAFC; }
+    .cal-cell.muted { color: #475569; }
+    .cal-cell.today { background: #38BDF8; color: #030712; font-weight: 700; box-shadow: 0 0 8px rgba(56, 189, 248, 0.55); }
+    .tasks-col { width: 58%; padding-left: 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 7px; min-width: 0; }
+    .scroll-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin: 2px 0; padding-right: 2px; }
+    .task-row { display: flex; align-items: center; gap: 8px; border-radius: 8px; padding: 7px 10px; font-size: 12.5px; font-weight: 600; }
+    .prayer-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
+    .p-card { border-radius: 9px; padding: 7px 9px; text-align: left; display: flex; flex-direction: column; gap: 2px; }
+    .p-card.next { background: linear-gradient(180deg, #13284D 0%, #0A152B 100%); border-color: rgba(56, 189, 248, 0.55); border-top-color: rgba(56, 189, 248, 0.55); }
   </style>
 </head>
 <body>
@@ -424,72 +745,89 @@
           <div class="today-grid">
             <div class="cal-col">
               <div class="cal-head">
-                <button class="keycap" style="width:22px;height:22px;" onclick="shiftMonth(-1)">&lsaquo;</button>
+                <button class="cal-nav" onclick="shiftMonth(-1)" aria-label="Bulan sebelumnya">&lsaquo;</button>
                 <span id="cal-month-title">December 2026</span>
-                <button class="keycap" style="width:22px;height:22px;" onclick="shiftMonth(1)">&rsaquo;</button>
+                <button class="cal-nav" onclick="shiftMonth(1)" aria-label="Bulan berikutnya">&rsaquo;</button>
               </div>
               <div id="cal-grid" class="cal-grid"></div>
             </div>
             <div class="tasks-col">
               <div style="display:flex; justify-content:space-between; align-items:center;">
-                <div style="display:flex; gap:6px;">
-                  <button id="btn-sub-tasks" class="keycap active" style="height:22px; padding:0 10px;" onclick="switchSubMode('tasks')">Tasks</button>
-                  <button id="btn-sub-clip" class="keycap" style="height:22px; padding:0 10px;" onclick="switchSubMode('clip')">Clipboard</button>
+                <div class="seg-switch">
+                  <button id="btn-sub-tasks" class="seg-btn active" onclick="switchSubMode('tasks')">Tasks</button>
+                  <button id="btn-sub-clip" class="seg-btn" onclick="switchSubMode('clip')">Clipboard</button>
                 </div>
-                <span id="lbl-today-city" style="font-size:11px; color:#94A3B8;">Kota Jakarta Timur</span>
+                <span id="lbl-today-city" style="font-size:11.5px; color:#94A3B8;">Kota Jakarta Timur</span>
               </div>
-              <div id="list-tasks" class="scroll-list"></div>
+              <div id="list-tasks" class="scroll-list">
+                <div style="color:#64748B;font-size:11.5px;text-align:center;margin:auto;">Memuat task...</div>
+              </div>
               <div id="list-clip" class="scroll-list" style="display:none;"></div>
-              <div id="task-add-bar" style="display:flex; gap:6px;">
-                <input id="inp-new-task" type="text" placeholder="Add a task..." style="flex:1; height:26px; padding:0 10px;" onkeydown="if(event.key==='Enter') addTask()" />
-                <button class="keycap" style="width:28px; height:26px; color:#38BDF8; font-size:14px;" onclick="addTask()">+</button>
+              <div id="task-add-bar" class="task-add-bar">
+                <input id="inp-new-task" type="text" placeholder="Add a task..." onkeydown="if(event.key==='Enter') addTask()" />
+                <button class="keycap" style="width:30px; height:26px; color:#38BDF8; font-size:14px;" onclick="addTask()">+</button>
               </div>
             </div>
           </div>
         </div>
 
         <!-- TAB 1: PRAYER + SOLAR ARC -->
-        <div data-pane="1" class="tab-pane" style="justify-content:space-between;">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <span id="lbl-prayer-city" style="font-size:13px; font-weight:700; color:#F8FAFC;">Kota Jakarta Timur</span>
+        <div data-pane="1" class="tab-pane prayer-tab">
+          <div class="prayer-header">
+            <span class="prayer-city"><span id="lbl-prayer-city">Kota Jakarta Timur</span><small id="lbl-prayer-time"> · --:-- WIB</small></span>
             <div style="display:flex; align-items:center; gap:8px;">
-              <span id="lbl-prayer-cd" style="font-size:11.5px; color:#F59E0B; font-weight:600;">Menuju Dzuhur</span>
-              <button class="keycap" style="height:22px; padding:0 8px;" onclick="apiAction({action:'prayer_refresh'})">Refresh</button>
+              <span id="lbl-prayer-cd" class="countdown-pill">Menuju Dzuhur</span>
+              <button class="keycap" style="height:24px; padding:0 9px;" onclick="apiAction({action:'prayer_refresh'})">Refresh</button>
             </div>
           </div>
-          <svg id="solar-svg" viewBox="0 0 600 84" style="width:100%; height:82px;">
-            <line x1="56" y1="68" x2="544" y2="68" stroke="#1C2D4D" stroke-width="1.3"/>
-            <text id="arc-subuh" x="10" y="72" fill="#94A3B8" font-size="11" font-family="Segoe UI">04:12</text>
-            <text id="arc-maghrib" x="554" y="72" fill="#94A3B8" font-size="11" font-family="Segoe UI">17:52</text>
-            <path d="M 76 68 A 224 54 0 0 1 524 68" fill="none" stroke="#243963" stroke-width="1.6" stroke-dasharray="5 5"/>
-            <path id="arc-trail" d="M 76 68 A 224 54 0 0 1 300 14" fill="none" stroke="#F59E0B" stroke-width="2.2"/>
-            <circle id="arc-halo" cx="300" cy="14" r="13" fill="#F59E0B" fill-opacity="0.24"/>
-            <circle id="arc-orb" cx="300" cy="14" r="5.5" fill="#F59E0B"/>
-          </svg>
-          <div id="prayer-cards" class="prayer-row"></div>
+          <div class="arc-hero">
+            <svg id="solar-svg" class="solar-svg" viewBox="0 0 600 84">
+              <line x1="56" y1="68" x2="544" y2="68" stroke="#1C2D4D" stroke-width="1.3"/>
+              <text id="arc-subuh" x="10" y="72" fill="#94A3B8" font-size="11" font-family="Segoe UI">04:12</text>
+              <text id="arc-maghrib" x="554" y="72" fill="#94A3B8" font-size="11" font-family="Segoe UI">17:52</text>
+              <path d="M 76 68 A 224 54 0 0 1 524 68" fill="none" stroke="#1E3359" stroke-width="1.6" stroke-dasharray="5 5"/>
+              <path id="arc-trail" d="M 76 68 A 224 54 0 0 1 300 14" fill="none" stroke="#F59E0B" stroke-width="2.2"/>
+              <circle id="arc-halo" cx="300" cy="14" r="13" fill="#F59E0B" fill-opacity="0.24"/>
+              <circle id="arc-orb" cx="300" cy="14" r="5.5" fill="#F59E0B"/>
+            </svg>
+          </div>
+          <div id="prayer-cards" class="prayer-row">
+            <div class="p-card"><div class="p-name">Subuh</div><div class="p-time">--:--</div></div>
+            <div class="p-card"><div class="p-name">Dzuhur</div><div class="p-time">--:--</div></div>
+            <div class="p-card"><div class="p-name">Ashar</div><div class="p-time">--:--</div></div>
+            <div class="p-card"><div class="p-name">Maghrib</div><div class="p-time">--:--</div></div>
+            <div class="p-card"><div class="p-name">Isya</div><div class="p-time">--:--</div></div>
+          </div>
         </div>
 
         <!-- TAB 2: MUSIC + LIVE LYRICS -->
-        <div data-pane="2" class="tab-pane" style="justify-content:space-between; gap:6px;">
-          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
-            <div style="display:flex; align-items:center; gap:10px; min-width:0; flex:1;">
-              <div style="width:42px; height:42px; border-radius:8px; background:#091120; border:1px solid #243963; display:flex; align-items:center; justify-content:center; color:#38BDF8; font-size:11px; font-weight:800; flex-shrink:0;">MUS</div>
-              <div style="min-width:0;">
-                <div id="mus-title" style="font-size:13.5px; font-weight:700; color:#F8FAFC; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Tidak Ada Musik Aktif</div>
-                <div id="mus-artist" style="font-size:11.5px; color:#94A3B8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Spotify &bull; YouTube &bull; Browser</div>
+        <div data-pane="2" class="tab-pane music-tab">
+          <div class="music-header">
+            <div class="album-lg">
+              <img id="mus-art" src="assets/fal-logo-3d.jpg" alt="Cover musik FAL" />
+            </div>
+            <div class="music-meta">
+              <div id="mus-title" class="music-title">Tidak Ada Musik Aktif</div>
+              <div id="mus-artist" class="music-artist">Spotify &bull; YouTube &bull; Browser</div>
+              <div class="progress-row">
+                <div class="progress-track"><div id="mus-progress" class="progress-fill"></div></div>
+                <span id="mus-time" class="tabular" style="font-size:11px; color:#94A3B8;">00:00 / 00:00</span>
               </div>
             </div>
-            <div style="display:flex; gap:6px; flex-shrink:0;">
-              <button class="keycap" style="width:30px;height:28px;border-radius:14px;" onclick="apiAction({action:'prev_track'})">&#9198;</button>
-              <button id="mus-play-btn" class="keycap active" style="width:34px;height:28px;border-radius:14px;" onclick="apiAction({action:'play_pause'})">&#9654;</button>
-              <button class="keycap" style="width:30px;height:28px;border-radius:14px;" onclick="apiAction({action:'next_track'})">&#9197;</button>
+            <div class="eq-bars" id="mus-eq" aria-hidden="true">
+              <div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div>
+            </div>
+            <div class="music-controls">
+              <button class="keycap" onclick="apiAction({action:'prev_track'})" aria-label="Lagu sebelumnya">&#9198;</button>
+              <button id="mus-play-btn" class="keycap active play" onclick="apiAction({action:'play_pause'})" aria-label="Putar atau jeda">&#9654;</button>
+              <button class="keycap" onclick="apiAction({action:'next_track'})" aria-label="Lagu berikutnya">&#9197;</button>
             </div>
           </div>
 
-          <div class="navy-card" style="flex:1; padding:8px 12px; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; gap:3px; min-height:0;">
-            <div id="lyr-prev" style="font-size:11px; color:#64748B; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%;"></div>
-            <div id="lyr-curr" style="font-size:13px; font-weight:700; color:#38BDF8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%;">Putar Spotify / YouTube untuk lirik live</div>
-            <div id="lyr-next" style="font-size:11px; color:#64748B; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%;"></div>
+          <div class="lyrics-box">
+            <div id="lyr-prev" class="lyr-prev"></div>
+            <div id="lyr-curr" class="lyr-curr" style="color:#38BDF8;">Putar Spotify / YouTube untuk lirik live</div>
+            <div id="lyr-next" class="lyr-next"></div>
           </div>
 
           <div id="lyr-search-row" style="display:none; gap:6px; align-items:center;">
@@ -498,74 +836,116 @@
             <select id="sel-lyr-match" style="flex:1; height:24px; padding:0 6px;" onchange="apiAction({action:'lyrics_select', index: Number(this.value)})"></select>
           </div>
 
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <button class="keycap" style="height:24px; padding:0 10px;" onclick="toggleLyricSearch()">Cari Lirik</button>
-            <div style="display:flex; align-items:center; gap:6px;">
+          <div class="music-foot">
+            <button class="keycap" onclick="toggleLyricSearch()">Cari Lirik</button>
+            <div class="sync-group">
               <button class="keycap" style="height:24px; padding:0 8px;" onclick="apiAction({action:'lyrics_offset', delta:-0.5})">-0.5s</button>
-              <span id="lyr-sync-lbl" style="font-size:11px; color:#94A3B8; font-weight:600; font-variant-numeric:tabular-nums;">Sync: +0.0s</span>
+              <span id="lyr-sync-lbl">Sync: +0.0s</span>
               <button class="keycap" style="height:24px; padding:0 8px;" onclick="apiAction({action:'lyrics_offset', delta:0.5})">+0.5s</button>
             </div>
           </div>
         </div>
 
         <!-- TAB 3: TIMER & TOOLS -->
-        <div data-pane="3" class="tab-pane" style="justify-content:center; align-items:center; gap:12px;">
-          <div id="lbl-tel" style="font-size:12px; color:#38BDF8; font-weight:700; font-variant-numeric:tabular-nums;">CPU: 12% &bull; RAM: 45%</div>
-          <div style="display:flex; align-items:center; gap:8px;">
-            <button id="btn-focus" class="keycap active" style="height:32px; padding:0 16px; font-size:15px; font-variant-numeric:tabular-nums;" onclick="toggleFocus()">25:00</button>
-            <button class="keycap" style="height:28px; padding:0 10px;" onclick="setFocus(25)">25m</button>
-            <button class="keycap" style="height:28px; padding:0 10px;" onclick="setFocus(5)">5m</button>
-            <button class="keycap" style="height:28px; padding:0 10px;" onclick="setFocus(25, true)">Reset</button>
+        <div data-pane="3" class="tab-pane timer-tab">
+          <div class="telemetry-grid">
+            <div class="meter-pill">
+              <div class="meter-head"><span>CPU</span><span id="tel-cpu" class="tabular">--%</span></div>
+              <div class="meter-track"><div id="bar-cpu" class="meter-fill"></div></div>
+            </div>
+            <div class="meter-pill">
+              <div class="meter-head"><span>RAM</span><span id="tel-ram" class="tabular">--%</span></div>
+              <div class="meter-track"><div id="bar-ram" class="meter-fill"></div></div>
+            </div>
           </div>
-          <div style="display:flex; gap:8px;">
-            <button class="keycap" style="height:26px; padding:0 12px;" onclick="apiAction({action:'quick_snip'})">Snip</button>
-            <button class="keycap" style="height:26px; padding:0 12px;" onclick="apiAction({action:'quick_mute'})">Mute</button>
-            <button class="keycap" style="height:26px; padding:0 12px;" onclick="apiAction({action:'quick_lock'})">Kunci PC</button>
-            <button class="keycap" style="height:26px; padding:0 12px;" onclick="triggerCompanion()">Animasi Notch</button>
+          <div class="focus-card">
+            <div class="focus-left">
+              <div class="focus-label">Focus Session</div>
+              <div id="btn-focus" class="focus-time tabular" onclick="toggleFocus()" title="Mulai / jeda fokus">25:00</div>
+            </div>
+            <div class="focus-actions">
+              <button id="btn-focus-start" class="keycap" onclick="toggleFocus()">Start</button>
+              <button class="keycap" onclick="setFocus(25)">25m</button>
+              <button class="keycap" onclick="setFocus(5)">5m</button>
+              <button class="keycap" onclick="setFocus(25, true)">Reset</button>
+              <button class="keycap" onclick="apiAction({action:'quick_snip'})">Snip</button>
+            </div>
+          </div>
+          <div class="focus-tools">
+            <button class="keycap" onclick="apiAction({action:'quick_mute'})">Mute</button>
+            <button class="keycap" onclick="apiAction({action:'quick_lock'})">Kunci PC</button>
+            <button class="keycap" onclick="triggerCompanion()">Animasi Notch</button>
           </div>
         </div>
 
         <!-- TAB 4: WATER -->
-        <div data-pane="4" class="tab-pane" style="justify-content:center; gap:12px; padding:0 18px;">
-          <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:700;">
-            <span>Hydration &amp; Wellness</span>
-            <span id="lbl-water" style="color:#38BDF8; font-variant-numeric:tabular-nums;">0 / 2000 ml</span>
+        <div data-pane="4" class="tab-pane water-tab">
+          <div class="water-card">
+            <div class="water-head">
+              <span>Hydration &amp; Wellness</span>
+              <span id="lbl-water">0 / 2000 ml</span>
+            </div>
+            <div class="water-track">
+              <div id="bar-water" class="water-fill"></div>
+            </div>
+            <div class="water-actions">
+              <button class="keycap" onclick="apiAction({action:'water_add', amount:250})">+ 250 ml</button>
+              <button class="keycap" onclick="apiAction({action:'water_add', amount:500})">+ 500 ml</button>
+              <button class="keycap" onclick="apiAction({action:'water_add', amount:0})">Reset</button>
+            </div>
           </div>
-          <div style="height:10px; background:#091120; border:1px solid #1C2D4D; border-radius:5px; overflow:hidden;">
-            <div id="bar-water" style="height:100%; width:0%; background:#38BDF8; transition:width 250ms ease;"></div>
-          </div>
-          <div style="display:flex; justify-content:center; gap:10px;">
-            <button class="keycap" style="height:28px; padding:0 14px;" onclick="apiAction({action:'water_add', amount:250})">+ 250 ml</button>
-            <button class="keycap" style="height:28px; padding:0 14px;" onclick="apiAction({action:'water_add', amount:500})">+ 500 ml</button>
-            <button class="keycap" style="height:28px; padding:0 14px;" onclick="apiAction({action:'water_add', amount:0})">Reset</button>
-          </div>
-          <div style="text-align:center; font-size:11px; color:#94A3B8;">20-20-20 Eye Care: Istirahatkan mata 20 detik setiap 20 menit.</div>
+          <div class="water-note">20-20-20 Eye Care: Istirahatkan mata 20 detik setiap 20 menit.</div>
         </div>
 
         <!-- TAB 5: SHELF -->
-        <div data-pane="5" class="tab-pane" style="gap:6px;">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <span id="lbl-shelf" style="font-size:12px; font-weight:700; color:#38BDF8;">Transit File (0 tersimpan)</span>
-            <button class="keycap" style="height:22px; padding:0 10px; color:#DE3730;" onclick="apiAction({action:'shelf_clear'})">Bersihkan</button>
+        <div data-pane="5" class="tab-pane shelf-tab">
+          <div class="shelf-head">
+            <span id="lbl-shelf">Transit File (0 tersimpan)</span>
+            <button class="keycap" onclick="apiAction({action:'shelf_clear'})">Bersihkan</button>
           </div>
-          <div id="shelf-drop-zone" class="navy-card" style="flex:1; border-style:dashed; border-color:#243963; padding:8px; overflow-y:auto; display:flex; flex-direction:column; gap:5px;">
-            <div style="color:#64748B; font-size:11.5px; text-align:center; margin:auto;">Tarik &amp; lepas file ke sini untuk transit cepat</div>
+          <div id="shelf-drop-zone" class="drop-zone">
+            <div class="empty">Tarik &amp; lepas file ke sini untuk transit cepat</div>
+          </div>
+        </div>
+
+        <!-- TAB 6: JARVIS AI -->
+        <div data-pane="6" class="tab-pane jarvis-tab">
+          <div class="jarvis-layout">
+            <div class="jarvis-orb">
+              <img src="assets/kitsune-3d-mascot.jpg" alt="Core Cyber Kitsune JARVIS" />
+            </div>
+            <div class="jarvis-info">
+              <div class="jarvis-state-row">
+                <span class="jarvis-dot" aria-hidden="true"></span>
+                <span id="jarvis-state">JARVIS AI &bull; STANDBY</span>
+              </div>
+              <div id="jarvis-subtext">Asisten lokal siap menerima instruksi dari FAL.</div>
+              <div class="jarvis-input-row">
+                <input id="inp-jarvis" type="text" placeholder="Ketik perintah untuk JARVIS..." aria-label="Instruksi untuk JARVIS" onkeydown="if(event.key==='Enter') sendJarvis()" />
+                <button class="keycap jarvis-send" onclick="sendJarvis()">Kirim</button>
+              </div>
+              <button class="keycap jarvis-wake" onclick="triggerCompanion()">Bangunkan Animasi Notch (Sharingan / Kitsune)</button>
+            </div>
           </div>
         </div>
 
         <!-- BOTTOM DOCK -->
         <div class="dock">
-          <button class="keycap dock-icon" onclick="shiftTab(-1)">&lsaquo;</button>
-          <div class="dock-tabs">
+          <div class="dock-group">
+            <button class="keycap dock-icon" onclick="shiftTab(-1)" aria-label="Tab sebelumnya">&lsaquo;</button>
             <button class="keycap dock-tab active" onclick="switchTab(0)">Today</button>
             <button class="keycap dock-tab" onclick="switchTab(1)">Prayer</button>
             <button class="keycap dock-tab" onclick="switchTab(2)">Music</button>
             <button class="keycap dock-tab" onclick="switchTab(3)">Timer</button>
             <button class="keycap dock-tab" onclick="switchTab(4)">Water</button>
             <button class="keycap dock-tab" onclick="switchTab(5)">Shelf</button>
+            <button class="keycap dock-tab" onclick="switchTab(6)">JARVIS</button>
           </div>
-          <button class="keycap dock-icon" title="Pengaturan FAL" onclick="window.falAPI.openSettings()">&#9881;</button>
-          <button class="keycap dock-icon" onclick="shiftTab(1)">&rsaquo;</button>
+          <div class="dock-group">
+            <div class="dock-divider" aria-hidden="true"></div>
+            <button class="keycap dock-icon" title="Pengaturan FAL" onclick="window.falAPI.openSettings()">&#9881;</button>
+            <button class="keycap dock-icon" onclick="shiftTab(1)" aria-label="Tab berikutnya">&rsaquo;</button>
+          </div>
         </div>
       </div>
     </div>
@@ -604,7 +984,7 @@
         notch.classList.remove('expanded');
         window.falAPI.setIgnoreMouse(true);
         syncCompactState();
-      }, 110);
+      }, 260);
     });
 
     notch.addEventListener('wheel', (e) => {
@@ -640,6 +1020,15 @@
       });
     }
     function shiftTab(dir) { switchTab((activeTab + dir + 7) % 7); }
+
+    // Optional deep link for design QA: notch.html?expanded=1&tab=3
+    const previewParams = new URLSearchParams(location.search);
+    if (previewParams.get('expanded') === '1') {
+      notch.classList.add('expanded');
+      document.body.style.background = '#02050B';
+    }
+    const previewTab = Number(previewParams.get('tab'));
+    if (Number.isInteger(previewTab) && previewTab >= 0 && previewTab <= 6) switchTab(previewTab);
 
     function switchSubMode(m) {
       document.getElementById('list-tasks').style.display = m === 'tasks' ? 'flex' : 'none';
@@ -678,13 +1067,25 @@
       const m = String(Math.floor(focusSec / 60)).padStart(2, '0');
       const s = String(focusSec % 60).padStart(2, '0');
       document.getElementById('btn-focus').textContent = `${m}:${s}`;
+      const startBtn = document.getElementById('btn-focus-start');
+      if (startBtn) startBtn.textContent = focusTimer ? 'Pause' : 'Start';
     }
     function toggleFocus() {
       if (focusTimer) {
         clearInterval(focusTimer); focusTimer = null;
       } else {
-        focusTimer = setInterval(() => { if (focusSec > 0) { focusSec--; renderFocus(); } }, 1000);
+        focusTimer = setInterval(() => {
+          if (focusSec > 0) {
+            focusSec--;
+            renderFocus();
+          } else {
+            clearInterval(focusTimer);
+            focusTimer = null;
+            renderFocus();
+          }
+        }, 1000);
       }
+      renderFocus();
     }
     function setFocus(mins, reset) {
       clearInterval(focusTimer); focusTimer = null;
@@ -701,7 +1102,9 @@
         });
         const json = await res.json();
         if (json.state) applyState(json.state);
+        return json;
       } catch {}
+      return null;
     }
 
     function addTask() {
@@ -730,6 +1133,8 @@
     function sendJarvis() {
       const inp = document.getElementById('inp-jarvis');
       if (!inp.value.trim()) return;
+      document.getElementById('jarvis-state').textContent = 'JARVIS AI • SENDING';
+      document.getElementById('jarvis-subtext').textContent = 'Mengirim instruksi ke JARVIS melalui koneksi lokal...';
       apiAction({ action: 'jarvis_cmd', prompt: inp.value.trim() });
       inp.value = '';
     }
@@ -827,7 +1232,7 @@
       document.getElementById('idle-bat-pct').textContent = `${st.battery.percent}%`;
       document.getElementById('idle-bat-fill').style.width = `${Math.max(8, st.battery.percent)}%`;
       document.getElementById('idle-bat-fill').style.background =
-        st.battery.percent <= 20 && !st.battery.plugged ? '#DE3730' : '#22C55E';
+        st.battery.percent <= 20 && !st.battery.plugged ? '#DE3730' : '#38BDF8';
 
       // 3D Companion Battery Mood
       const charging = Boolean(st.battery.plugged) && st.config?.battery_moods !== false;
@@ -837,13 +1242,15 @@
       // Today Tasks
       const taskBox = document.getElementById('list-tasks');
       if (document.activeElement !== document.getElementById('inp-new-task')) {
-        taskBox.innerHTML = st.tasks.map((t, idx) => `
-          <div class="task-row">
-            <div class="task-check ${t.done ? 'done' : ''}" onclick="apiAction({action:'task_toggle', index:${idx}})"></div>
-            <span class="task-txt ${t.done ? 'done' : ''}">${t.text.replace(/</g,'&lt;')}</span>
-            <button class="task-del" onclick="apiAction({action:'task_delete', index:${idx}})">&#10005;</button>
-          </div>
-        `).join('');
+        taskBox.innerHTML = st.tasks.length
+          ? st.tasks.map((t, idx) => `
+              <div class="task-row">
+                <div class="task-check ${t.done ? 'done' : ''}" onclick="apiAction({action:'task_toggle', index:${idx}})"></div>
+                <span class="task-txt ${t.done ? 'done' : ''}">${t.text.replace(/</g,'&lt;')}</span>
+                <button class="task-del" onclick="apiAction({action:'task_delete', index:${idx}})">&#10005;</button>
+              </div>
+            `).join('')
+          : `<div style="color:#64748B;font-size:11.5px;text-align:center;margin:auto;">Belum ada task hari ini</div>`;
       }
       document.getElementById('lbl-today-city').textContent = st.prayer.city;
 
@@ -858,12 +1265,13 @@
 
       // Prayer
       document.getElementById('lbl-prayer-city').textContent = st.prayer.city;
+      document.getElementById('lbl-prayer-time').textContent = ` · ${st.time} WIB`;
       document.getElementById('lbl-prayer-cd').textContent = st.prayer.countdown;
       drawSolarArc(st.prayer.schedule);
       document.getElementById('prayer-cards').innerHTML = ['Subuh','Dzuhur','Ashar','Maghrib','Isya'].map(p => `
         <div class="p-card ${p === st.prayer.next_name ? 'next' : ''}">
-          <div style="font-size:10.5px;color:${p === st.prayer.next_name ? '#38BDF8' : '#94A3B8'};font-weight:600;">${p}</div>
-          <div style="font-size:13px;font-weight:800;color:#F8FAFC;margin-top:2px;">${st.prayer.schedule[p] || '--:--'}</div>
+          <div class="p-name">${p}</div>
+          <div class="p-time">${st.prayer.schedule[p] || '--:--'}</div>
         </div>
       `).join('');
 
@@ -872,6 +1280,16 @@
       document.getElementById('mus-artist').textContent = st.media.has_media
         ? `${st.media.source_app}${st.media.artist ? ' • ' + st.media.artist : ''}` : 'Spotify • YouTube • Browser';
       document.getElementById('mus-play-btn').textContent = st.media.is_playing ? '⏸' : '▶';
+      document.getElementById('mus-eq').classList.toggle('paused', !st.media.is_playing);
+      const posSec = Number(st.media.position_sec) || 0;
+      const durSec = Number(st.media.duration_sec) || 0;
+      const fmtTime = (sec) => {
+        const total = Math.max(0, Math.floor(sec));
+        return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+      };
+      document.getElementById('mus-progress').style.width =
+        durSec > 0 ? `${Math.min(100, (posSec / durSec) * 100)}%` : '0%';
+      document.getElementById('mus-time').textContent = `${fmtTime(posSec)} / ${fmtTime(durSec)}`;
       document.getElementById('lyr-prev').textContent = st.lyrics.prev || '';
       document.getElementById('lyr-curr').textContent = st.lyrics.curr || '';
       document.getElementById('lyr-next').textContent = st.lyrics.next || '';
@@ -885,7 +1303,20 @@
       }
 
       // Telemetry, Water, Shelf
-      document.getElementById('lbl-tel').textContent = `CPU: ${st.telemetry.cpu}% • RAM: ${st.telemetry.ram}%`;
+      const cpuPct = Number(st.telemetry.cpu) || 0;
+      const ramPct = Number(st.telemetry.ram) || 0;
+      document.getElementById('tel-cpu').textContent = `${cpuPct}%`;
+      document.getElementById('tel-ram').textContent = `${ramPct}%`;
+      document.getElementById('bar-cpu').style.width = `${Math.min(100, cpuPct)}%`;
+      document.getElementById('bar-ram').style.width = `${Math.min(100, ramPct)}%`;
+
+      // JARVIS bridge state
+      if (st.jarvis) {
+        document.getElementById('jarvis-state').textContent = `JARVIS AI • ${st.jarvis.state || 'STANDBY'}`;
+        document.getElementById('jarvis-subtext').textContent =
+          st.jarvis.subtext || 'Asisten lokal siap menerima instruksi dari FAL.';
+      }
+
       const targetMl = st.config.water_target_ml || 2000;
       const wMl = st.config.water_ml || 0;
       document.getElementById('lbl-water').textContent = `${wMl} / ${targetMl} ml`;
@@ -895,12 +1326,15 @@
       document.getElementById('shelf-drop-zone').innerHTML = st.shelf.length
         ? st.shelf.map(fp => {
             const name = fp.split(/[\\/]/).pop();
-            return `<div class="task-row" draggable="true" ondragstart="event.preventDefault(); window.falAPI.startDrag(${JSON.stringify(fp)})">
-              <span class="task-txt" style="cursor:grab;">${name.replace(/</g,'&lt;')}</span>
-              <button class="task-del" onclick="apiAction({action:'shelf_remove', path:${JSON.stringify(fp)}})">&#10005;</button>
+            const ext = (name.includes('.') ? name.split('.').pop() : 'FILE').slice(0, 4);
+            return `<div class="shelf-chip" draggable="true" title="Tarik ke aplikasi lain"
+                ondragstart="event.preventDefault(); window.falAPI.startDrag(${JSON.stringify(fp)})">
+              <span class="ext">${ext.replace(/</g,'&lt;')}</span>
+              <span class="name">${name.replace(/</g,'&lt;')}</span>
+              <button class="chip-x" onclick="apiAction({action:'shelf_remove', path:${JSON.stringify(fp)}})" aria-label="Hapus dari shelf">&#10005;</button>
             </div>`;
           }).join('')
-        : `<div style="color:#64748B;font-size:11.5px;text-align:center;margin:auto;">Tarik &amp; lepas file ke sini untuk transit cepat</div>`;
+        : `<div class="empty">Tarik &amp; lepas file ke sini untuk transit cepat</div>`;
 
       // Events
       if (st.hud_event && st.hud_event.seq > lastHudSeq) {

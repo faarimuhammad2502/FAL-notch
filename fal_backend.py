@@ -16,7 +16,7 @@ if FAL_DIR not in sys.path:
     sys.path.insert(0, FAL_DIR)
 
 from media_service import WindowsMediaWatcher, MediaInfo, LyricsService
-from fal_bridge import FALBridgeServer
+from fal_bridge import FALBridgeServer, send_to_jarvis
 from prayer_service import PrayerScheduleManager
 
 
@@ -203,6 +203,7 @@ class FALBackendState:
         self.hud_seq = 0
         self.awaken_event = None
         self.awaken_seq = 0
+        self.jarvis_state = {"state": "STANDBY", "subtext": "Asisten lokal siap menerima instruksi dari FAL."}
 
         self._last_caps = (ctypes.windll.user32.GetKeyState(0x14) & 1) != 0
         self._last_vol = get_system_volume_percent()
@@ -275,6 +276,12 @@ class FALBackendState:
             self._emit_hud("info", f"{title}: {msg}" if title else msg, duration=payload.get("duration", 3.5))
         elif action == "awaken_eyes":
             self._emit_awaken(self.config.get("idle_anim_mode", "dojutsu"), int(payload.get("duration", 25)))
+        elif action == "jarvis_state":
+            with self.lock:
+                self.jarvis_state = {
+                    "state": str(payload.get("state", "STANDBY"))[:32].upper(),
+                    "subtext": str(payload.get("subtext", ""))[:240],
+                }
 
     def _monitor_loop(self):
         while self.running:
@@ -373,6 +380,7 @@ class FALBackendState:
                 "startup_enabled": is_startup_enabled(),
                 "hud_event": self.hud_event,
                 "awaken_event": self.awaken_event,
+                "jarvis": dict(self.jarvis_state),
                 "fullscreen": bool(self.config.get("fullscreen_autohide", True) and is_foreground_fullscreen()),
             }
 
@@ -475,6 +483,15 @@ class FALBackendState:
                 ctypes.windll.user32.LockWorkStation()
             except Exception:
                 pass
+        elif act == "jarvis_cmd":
+            prompt = str(body.get("prompt", "")).strip()[:500]
+            if prompt:
+                sent = send_to_jarvis({"command": "text_command", "prompt": prompt})
+                with self.lock:
+                    self.jarvis_state = {
+                        "state": "SENT" if sent else "OFFLINE",
+                        "subtext": "Instruksi diteruskan ke JARVIS." if sent else "JARVIS tidak dapat dijangkau saat ini.",
+                    }
         elif act == "volume_wheel":
             if self.config.get("scroll_action", "Volume") == "Volume":
                 vk = 0xAF if body.get("delta", 0) > 0 else 0xAE
@@ -503,27 +520,42 @@ def make_handler(state: FALBackendState):
             raw = json.dumps(obj).encode("utf-8")
             self.send_response(code)
             self.send_header("Content-Type", "application/json; charset=utf-8")
-            self.send_header("Access-Control-Allow-Origin", "*")
+            if self.headers.get("Origin") == "null":
+                self.send_header("Access-Control-Allow-Origin", "null")
             self.send_header("Content-Length", str(len(raw)))
             self.end_headers()
             self.wfile.write(raw)
 
+        def _origin_allowed(self):
+            return self.headers.get("Origin") in (None, "null")
+
         def do_OPTIONS(self):
+            if not self._origin_allowed():
+                self.send_response(403)
+                self.end_headers()
+                return
             self.send_response(204)
-            self.send_header("Access-Control-Allow-Origin", "*")
+            if self.headers.get("Origin") == "null":
+                self.send_header("Access-Control-Allow-Origin", "null")
             self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
             self.send_header("Access-Control-Allow-Headers", "Content-Type")
             self.end_headers()
 
         def do_GET(self):
+            if not self._origin_allowed():
+                self._send_json(403, {"error": "origin not allowed"})
+                return
             if self.path == "/api/state":
                 self._send_json(200, state.get_snapshot())
             elif self.path == "/api/health":
-                self._send_json(200, {"ok": True})
+                self._send_json(200, {"ok": True, "app": "FAL"})
             else:
                 self._send_json(404, {"error": "not found"})
 
         def do_POST(self):
+            if not self._origin_allowed():
+                self._send_json(403, {"error": "origin not allowed"})
+                return
             if self.path == "/api/action":
                 length = int(self.headers.get("Content-Length", "0"))
                 raw = self.rfile.read(length) if length > 0 else b"{}"

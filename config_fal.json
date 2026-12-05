@@ -1,8 +1,26 @@
 {
   "sfx_enabled": true,
   "eye_cycle_minutes": 45,
+  "idle_anim_mode": "dojutsu",
+  "battery_moods": true,
   "caps_hud_enabled": true,
   "volume_hud_enabled": true,
   "fullscreen_autohide": true,
-  "prayer_alert_enabled": true
+  "prayer_alert_enabled": true,
+  "lyrics_offset": 0.0,
+  "music_auto_show": true,
+  "scroll_action": "Volume",
+  "language": "Indonesia",
+  "adzan_enabled": true,
+  "pause_music_adzan": true,
+  "water_target_ml": 2000,
+  "water_ml": 0,
+  "water_date": "2026-12-05",
+  "eye_break_minutes": 20,
+  "display_mode": "flush",
+  "ui_scale": 85,
+  "blacklist": [
+    "valorant.exe"
+  ],
+  "auto_start_jarvis": false
 }

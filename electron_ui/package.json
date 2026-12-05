@@ -2,5 +2,8 @@
   "name": "fal-notch",
   "version": "2.1.0",
   "private": true,
-  "main": "main.js"
+  "main": "main.js",
+  "dependencies": {
+    "electron": "^33.0.0"
+  }
 }

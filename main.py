@@ -21,8 +21,7 @@ def excepthook(exc_type, exc_val, exc_tb):
 sys.excepthook = excepthook
 
 ELECTRON_CANDIDATES = [
-    os.path.join(os.path.dirname(FAL_DIR), "macos-finder", "node_modules", "electron", "dist", "electron.exe"),
-    os.path.join(FAL_DIR, "node_modules", "electron", "dist", "electron.exe"),
+    os.path.join(FAL_DIR, "electron_ui", "node_modules", "electron", "dist", "electron.exe"),
 ]
 
 
@@ -39,14 +38,11 @@ def launch_electron_ui():
     if not electron_exe or not os.path.exists(os.path.join(electron_app, "main.js")):
         return False
 
-    # Launch Python backend daemon cleanly, then start Electron GPU UI
-    pythonw = os.path.join(os.path.dirname(sys.executable), "pythonw.exe")
-    py_exe = pythonw if os.path.exists(pythonw) else sys.executable
-    backend_script = os.path.join(FAL_DIR, "fal_backend.py")
-
+    # Electron owns the backend lifecycle so it cannot be launched twice.
     creation_flags = 0x08000000 if sys.platform == "win32" else 0  # CREATE_NO_WINDOW
-    subprocess.Popen([py_exe, backend_script], cwd=FAL_DIR, creationflags=creation_flags)
-    subprocess.Popen([electron_exe, electron_app], cwd=FAL_DIR, creationflags=creation_flags)
+    env = os.environ.copy()
+    env["FAL_PYTHON"] = sys.executable
+    subprocess.Popen([electron_exe, electron_app], cwd=FAL_DIR, env=env, creationflags=creation_flags)
     print("[FAL] Launched GPU Electron Notch + Python Backend.")
     return True
 

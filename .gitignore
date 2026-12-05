@@ -9,5 +9,6 @@ prayer_cache.json
 .env
 .venv/
 venv/
+node_modules/
 .DS_Store
 Thumbs.db

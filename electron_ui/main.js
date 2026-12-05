@@ -9,8 +9,6 @@ app.setName('FAL');
 if (process.platform === 'win32') {
   app.setAppUserModelId('FAL.DynamicIsland');
 }
-app.commandLine.appendSwitch('no-sandbox');
-
 const FAL_DIR = path.resolve(__dirname, '..');
 let notchWin = null;
 let settingsWin = null;
@@ -20,7 +18,17 @@ let backendProc = null;
 function isBackendAlive() {
   return new Promise((resolve) => {
     const req = http.get('http://127.0.0.1:5056/api/health', (res) => {
-      resolve(res.statusCode === 200);
+      let body = '';
+      res.setEncoding('utf8');
+      res.on('data', (chunk) => { body += chunk; });
+      res.on('end', () => {
+        try {
+          const health = JSON.parse(body);
+          resolve(res.statusCode === 200 && health.app === 'FAL');
+        } catch {
+          resolve(false);
+        }
+      });
     });
     req.on('error', () => resolve(false));
     req.setTimeout(500, () => {
@@ -32,8 +40,7 @@ function isBackendAlive() {
 
 async function ensureBackend() {
   if (await isBackendAlive()) return;
-  const pythonw = 'C:\\Users\\Faari\\AppData\\Local\\Programs\\Python\\Python312\\pythonw.exe';
-  const pyExe = fs.existsSync(pythonw) ? pythonw : 'python';
+  const pyExe = process.env.FAL_PYTHON || 'python';
   const scriptPath = path.join(FAL_DIR, 'fal_backend.py');
   backendProc = spawn(pyExe, [scriptPath], {
     cwd: FAL_DIR,
@@ -41,6 +48,15 @@ async function ensureBackend() {
     windowsHide: true,
     stdio: 'ignore',
   });
+  let spawnError = null;
+  backendProc.once('error', (error) => { spawnError = error; });
+  for (let attempt = 0; attempt < 25; attempt += 1) {
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    if (await isBackendAlive()) return;
+    if (spawnError || backendProc.exitCode !== null) break;
+  }
+  console.error('[FAL] Backend did not become ready.', spawnError || 'Health check timed out or port is occupied.');
+  backendProc = null;
 }
 
 function createNotchWindow() {
@@ -66,6 +82,7 @@ function createNotchWindow() {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
       nodeIntegration: false,
+      sandbox: true,
     },
   });
 
@@ -140,6 +157,7 @@ function openSettingsWindow() {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
       nodeIntegration: false,
+      sandbox: true,
     },
   });
   settingsWin.loadFile(path.join(__dirname, 'settings.html'));

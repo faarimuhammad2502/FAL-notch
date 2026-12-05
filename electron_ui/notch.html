@@ -965,27 +965,52 @@
     let calMonth = new Date().getMonth();
 
     // Hitbox click-through sync
-    notch.addEventListener('mouseenter', () => {
-      clearTimeout(leaveTimer);
-      window.falAPI.setIgnoreMouse(false);
-      if (!isHovered) {
-        isHovered = true;
-        notch.classList.remove('companion');
-        notch.classList.add('expanded');
-        if (lastState && lastState.media && lastState.media.is_playing) {
-          switchTab(2);
-        }
-      }
-    });
+    function publishHitbox() {
+      const r = notch.getBoundingClientRect();
+      const vw = innerWidth || document.documentElement.clientWidth || 1;
+      const vh = innerHeight || document.documentElement.clientHeight || 1;
+      window.falAPI.setNotchHitbox({ x: r.left / vw, y: r.top / vh, w: r.width / vw, h: r.height / vh });
+    }
 
-    notch.addEventListener('mouseleave', () => {
+    function expandNotch() {
+      clearTimeout(leaveTimer);
+      if (isHovered) return;
+      isHovered = true;
+      notch.classList.remove('companion');
+      notch.classList.add('expanded');
+      if (lastState && lastState.media && lastState.media.is_playing) {
+        switchTab(2);
+      }
+    }
+
+    function collapseNotch() {
+      clearTimeout(leaveTimer);
       leaveTimer = setTimeout(() => {
         isHovered = false;
         notch.classList.remove('expanded');
         window.falAPI.setIgnoreMouse(true);
         syncCompactState();
       }, 260);
+    }
+
+    notch.addEventListener('mouseenter', () => {
+      window.falAPI.setIgnoreMouse(false);
+      expandNotch();
     });
+
+    notch.addEventListener('mouseleave', () => {
+      collapseNotch();
+    });
+
+    if (window.falAPI.onCursorInside) {
+      window.falAPI.onCursorInside((inside) => {
+        if (inside) expandNotch();
+        else collapseNotch();
+      });
+    }
+
+    new ResizeObserver(publishHitbox).observe(notch);
+    window.addEventListener('resize', publishHitbox);
 
     notch.addEventListener('wheel', (e) => {
       e.preventDefault();

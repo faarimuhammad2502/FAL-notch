@@ -14,6 +14,8 @@ let notchWin = null;
 let settingsWin = null;
 let tray = null;
 let backendProc = null;
+let notchHitbox = null;
+let cursorInsideNotch = false;
 
 function isBackendAlive() {
   return new Promise((resolve) => {
@@ -100,6 +102,23 @@ function createNotchWindow() {
       notchWin.setAlwaysOnTop(true, 'screen-saver');
     }
   }, 1500);
+}
+
+function startCursorPoll() {
+  setInterval(() => {
+    if (!notchWin || notchWin.isDestroyed() || !notchHitbox || !notchWin.isVisible()) return;
+    const bounds = notchWin.getContentBounds();
+    const point = screen.getCursorScreenPoint();
+    const x1 = bounds.x + notchHitbox.x * bounds.width;
+    const x2 = x1 + notchHitbox.w * bounds.width;
+    const y1 = bounds.y + notchHitbox.y * bounds.height;
+    const y2 = y1 + notchHitbox.h * bounds.height;
+    const inside = point.x >= x1 && point.x <= x2 && point.y >= y1 && point.y <= y2;
+    if (inside === cursorInsideNotch) return;
+    cursorInsideNotch = inside;
+    notchWin.setIgnoreMouseEvents(!inside, inside ? undefined : { forward: true });
+    notchWin.webContents.send('cursor-inside', inside);
+  }, 70);
 }
 
 function getConfiguredScalePct() {
@@ -217,10 +236,21 @@ if (!gotLock) {
   app.whenReady().then(async () => {
     await ensureBackend();
     createNotchWindow();
+    startCursorPoll();
     createTrayIcon();
     setTimeout(() => applyScaleToWindows(getConfiguredScalePct()), 350);
   });
 }
+
+ipcMain.on('notch-hitbox', (event, box) => {
+  if (!box) return;
+  const x = Number(box.x);
+  const y = Number(box.y);
+  const w = Number(box.w);
+  const h = Number(box.h);
+  if ([x, y, w, h].some((v) => !Number.isFinite(v))) return;
+  notchHitbox = { x, y, w, h };
+});
 
 ipcMain.on('set-ignore-mouse', (event, ignore) => {
   if (notchWin && !notchWin.isDestroyed()) {

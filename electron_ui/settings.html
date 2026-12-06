@@ -535,10 +535,61 @@
         <!-- 4: MUSIC & LYRICS -->
         <div data-page="4" class="sec-page">
           <div class="sec-title">Music &amp; Lyrics</div>
-          <div class="sec-sub">Integrasi Spotify/YouTube Windows dan sinkronisasi lirik LRCLIB.</div>
+          <div class="sec-sub">Tata letak pemutar musik, integrasi Spotify/YouTube Windows, dan sinkronisasi lirik LRCLIB.</div>
+
+          <div class="mode-grid" style="margin-bottom:4px;">
+            <div class="mode-card seg-btn" style="text-align:left;padding:12px;" data-cfg="music_layout" data-val="stacked" onclick="setCfg('music_layout','stacked')">
+              <div style="height:40px;border-radius:7px;background:#03060C;border:1px solid #1C2D4D;padding:6px;display:flex;flex-direction:column;justify-content:space-between;margin-bottom:8px;">
+                <div style="display:flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:3px;background:rgba(56,189,248,0.35);"></span><span style="width:56px;height:4px;border-radius:99px;background:#F8FAFC;"></span></div>
+                <div style="height:12px;border-radius:4px;background:#091120;border:1px solid #1C2D4D;padding:0 5px;display:flex;align-items:center;"><span style="width:72px;height:3px;border-radius:99px;background:#38BDF8;"></span></div>
+              </div>
+              <div class="card-title">Stacked Focus</div>
+              <div class="card-desc">Judul &amp; artis di atas, kotak lirik lega di bawah.</div>
+            </div>
+
+            <div class="mode-card seg-btn" style="text-align:left;padding:12px;" data-cfg="music_layout" data-val="split" onclick="setCfg('music_layout','split')">
+              <div style="height:40px;border-radius:7px;background:#03060C;border:1px solid #1C2D4D;padding:6px;display:grid;grid-template-columns:5fr 7fr;gap:6px;margin-bottom:8px;">
+                <div style="border-right:1px solid #1C2D4D;display:flex;flex-direction:column;justify-content:center;gap:4px;"><span style="width:36px;height:4px;border-radius:99px;background:#F8FAFC;"></span><span style="width:24px;height:3px;border-radius:99px;background:#64748B;"></span></div>
+                <div style="display:flex;flex-direction:column;justify-content:center;gap:4px;"><span style="width:48px;height:3px;border-radius:99px;background:#64748B;"></span><span style="width:62px;height:4px;border-radius:99px;background:#38BDF8;"></span></div>
+              </div>
+              <div class="card-title">Split Studio</div>
+              <div class="card-desc">Info lagu di kiri, lirik sejajar di kanan.</div>
+            </div>
+
+            <div class="mode-card seg-btn" style="text-align:left;padding:12px;" data-cfg="music_layout" data-val="centered" onclick="setCfg('music_layout','centered')">
+              <div style="height:40px;border-radius:7px;background:#03060C;border:1px solid #1C2D4D;padding:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;margin-bottom:8px;">
+                <span style="width:48px;height:4px;border-radius:99px;background:#F8FAFC;"></span>
+                <span style="width:76px;height:4px;border-radius:99px;background:#38BDF8;"></span>
+              </div>
+              <div class="card-title">Centered Minimal</div>
+              <div class="card-desc">Judul &amp; sorotan lirik terpusat simetris.</div>
+            </div>
+
+            <div class="mode-card seg-btn" style="text-align:left;padding:12px;" data-cfg="music_layout" data-val="ticker" onclick="setCfg('music_layout','ticker')">
+              <div style="height:40px;border-radius:7px;background:#03060C;border:1px solid #1C2D4D;padding:0 8px;display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px;">
+                <span style="width:42px;height:4px;border-radius:99px;background:#F8FAFC;"></span>
+                <span style="width:60px;height:8px;border-radius:4px;background:#091120;border:1px solid rgba(56,189,248,0.45);"></span>
+              </div>
+              <div class="card-title">Compact Ticker</div>
+              <div class="card-desc">Satu baris ringkas dengan sorotan lirik aktif.</div>
+            </div>
+          </div>
+
           <div class="card">
             <div><div class="card-title">Auto-Show on Play</div><div class="card-desc">Tampilkan bar lagu otomatis di notch saat musik diputar.</div></div>
             <button class="toggle" data-tog="music_auto_show" onclick="toggleCfg('music_auto_show')"><div class="toggle-knob"></div></button>
+          </div>
+          <div class="card">
+            <div><div class="card-title">Auto-Fetch Synced Lyrics (LRCLIB)</div><div class="card-desc">Ambil lirik sinkron otomatis saat lagu berganti.</div></div>
+            <button class="toggle" data-tog="auto_fetch_lyrics" onclick="toggleCfg('auto_fetch_lyrics')"><div class="toggle-knob"></div></button>
+          </div>
+          <div class="card">
+            <div><div class="card-title">Show Artist &amp; Source Badge in Notch</div><div class="card-desc">Tampilkan nama artis dan sumber pemutar (Spotify/YouTube).</div></div>
+            <button class="toggle" data-tog="music_show_source_badge" onclick="toggleCfg('music_show_source_badge')"><div class="toggle-knob"></div></button>
+          </div>
+          <div class="card">
+            <div><div class="card-title">Dim Inactive Lyric Lines</div><div class="card-desc">Redupkan baris lirik sebelum dan sesudah baris aktif.</div></div>
+            <button class="toggle" data-tog="music_dim_inactive_lyrics" onclick="toggleCfg('music_dim_inactive_lyrics')"><div class="toggle-knob"></div></button>
           </div>
           <div class="card">
             <div><div class="card-title">Lyrics Sync Offset</div><div class="card-desc">Atur kecepatan/delay lirik secara langsung.</div></div>

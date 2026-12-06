@@ -657,8 +657,44 @@
       display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 1px;
     }
     .lyr-prev, .lyr-next { font-size: 10px; line-height: 1.25; color: #64748B; opacity: 0.88; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .lyrics-box.no-dim .lyr-prev,
+    .lyrics-box.no-dim .lyr-next { color: #CBD5E1; opacity: 1; }
     .lyr-curr { font-size: 11.5px; line-height: 1.3; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
     .lyr-curr .sky { color: #38BDF8; }
+
+    /* Music Layout Variants (Stacked / Split / Centered / Ticker) */
+    .music-tab[data-music-layout="split"] {
+      display: grid;
+      grid-template-columns: 5fr 7fr;
+      grid-template-rows: 1fr auto;
+      gap: 8px 10px;
+    }
+    .music-tab[data-music-layout="split"] .music-header {
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 6px;
+      border-right: 1px solid #13223E;
+      padding-right: 10px;
+    }
+    .music-tab[data-music-layout="split"] .music-meta { width: 100%; }
+    .music-tab[data-music-layout="split"] .eq-bars { display: none; }
+    .music-tab[data-music-layout="split"] .music-foot { grid-column: 1 / -1; }
+
+    .music-tab[data-music-layout="centered"] .music-header {
+      justify-content: center;
+      text-align: center;
+    }
+    .music-tab[data-music-layout="centered"] .music-meta {
+      flex: 0 1 auto;
+      min-width: 180px;
+      align-items: center;
+    }
+    .music-tab[data-music-layout="centered"] .progress-row { justify-content: center; width: 180px; }
+
+    .music-tab[data-music-layout="ticker"] .lyr-prev,
+    .music-tab[data-music-layout="ticker"] .lyr-next { display: none; }
+    .music-tab[data-music-layout="ticker"] .lyrics-box { padding: 4px 12px; }
     .music-foot { display: flex; justify-content: space-between; align-items: center; }
     .music-foot .keycap { height: 24px; padding: 0 10px; }
     .sync-group { display: flex; align-items: center; gap: 5px; }
@@ -1577,8 +1613,15 @@
       `).join('');
 
       // Music & Lyrics
+      const musPane = document.querySelector('.music-tab');
+      if (musPane) musPane.dataset.musicLayout = st.config?.music_layout || 'stacked';
+      const showArtist = st.config?.music_show_source_badge !== false;
+      const artistEl = document.getElementById('mus-artist');
+      artistEl.style.display = showArtist ? 'block' : 'none';
+      const lyrBox = document.querySelector('.lyrics-box');
+      if (lyrBox) lyrBox.classList.toggle('no-dim', st.config?.music_dim_inactive_lyrics === false);
       document.getElementById('mus-title').textContent = st.media.has_media ? st.media.title : 'Tidak Ada Musik Aktif';
-      document.getElementById('mus-artist').textContent = st.media.has_media
+      artistEl.textContent = st.media.has_media
         ? `${st.media.source_app}${st.media.artist ? ' • ' + st.media.artist : ''}` : 'Spotify • YouTube • Browser';
       document.getElementById('mus-play-btn').textContent = st.media.is_playing ? '⏸' : '▶';
       document.getElementById('mus-eq').classList.toggle('paused', !st.media.is_playing);

@@ -684,8 +684,14 @@
       if (el) el.textContent = `${Math.round(Number(v) || 0)} px`;
     }
     async function setTopOffset(v) {
-      const val = v === 'auto' ? 'auto' : Math.max(0, Math.min(240, Math.round(Number(v) || 0)));
-      await action({ action: 'config_update', updates: { notch_top_offset: val } });
+      if (v === 'auto') {
+        await action({ action: 'config_update', updates: { notch_top_offset: 'auto' } });
+      } else {
+        const n = Number(v);
+        if (!Number.isFinite(n)) return;
+        const val = Math.max(0, Math.min(240, Math.round(n)));
+        await action({ action: 'config_update', updates: { notch_top_offset: val } });
+      }
       if (window.falAPI && window.falAPI.applyScale && curState) {
         window.falAPI.applyScale(Number(curState.config.ui_scale || 85));
       }

@@ -10,6 +10,16 @@ if (process.platform === 'win32') {
   app.setAppUserModelId('FAL.DynamicIsland');
 }
 const FAL_DIR = path.resolve(__dirname, '..');
+const FAL_ICON_PATH = path.join(__dirname, 'assets', 'fal-logo-3d.jpg');
+function getFalIcon() {
+  try {
+    if (fs.existsSync(FAL_ICON_PATH)) {
+      const img = nativeImage.createFromPath(FAL_ICON_PATH);
+      if (!img.isEmpty()) return img;
+    }
+  } catch {}
+  return undefined;
+}
 let notchWin = null;
 let settingsWin = null;
 let tray = null;
@@ -70,6 +80,8 @@ function createNotchWindow() {
   const X = Math.floor((sw - W) / 2);
 
   notchWin = new BrowserWindow({
+    title: 'FAL',
+    icon: getFalIcon(),
     width: W,
     height: H,
     x: X,
@@ -258,6 +270,8 @@ function openSettingsWindow() {
   const sw = Math.round(960 * scale);
   const sh = Math.round(620 * scale);
   settingsWin = new BrowserWindow({
+    title: 'FAL Settings',
+    icon: getFalIcon(),
     width: sw,
     height: sh,
     frame: false,
@@ -284,14 +298,19 @@ function openSettingsWindow() {
 }
 
 function createTrayIcon() {
-  const svgIcon = `
-    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
-      <rect x="2" y="6" width="28" height="20" rx="8" fill="#050A14" stroke="#38BDF8" stroke-width="2"/>
-      <text x="16" y="19" text-anchor="middle" fill="#F8FAFC" font-family="Segoe UI" font-size="9" font-weight="bold">FAL</text>
-    </svg>`;
-  const img = nativeImage.createFromDataURL(
-    'data:image/svg+xml;base64,' + Buffer.from(svgIcon).toString('base64')
-  );
+  let img = getFalIcon();
+  if (img) {
+    img = img.resize({ width: 32, height: 32 });
+  } else {
+    const svgIcon = `
+      <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+        <rect x="2" y="6" width="28" height="20" rx="8" fill="#050A14" stroke="#38BDF8" stroke-width="2"/>
+        <text x="16" y="19" text-anchor="middle" fill="#F8FAFC" font-family="Segoe UI" font-size="9" font-weight="bold">FAL</text>
+      </svg>`;
+    img = nativeImage.createFromDataURL(
+      'data:image/svg+xml;base64,' + Buffer.from(svgIcon).toString('base64')
+    );
+  }
   tray = new Tray(img);
   tray.setToolTip('FAL — Fun Assistant Land (GPU Notch)');
   const menu = Menu.buildFromTemplate([
@@ -371,7 +390,14 @@ ipcMain.on('apply-scale', (_event, pct) => applyScaleToWindows(pct));
 ipcMain.on('win-control', (event, cmd) => {
   const win = BrowserWindow.fromWebContents(event.sender);
   if (!win || win.isDestroyed()) return;
-  if (cmd === 'close') win.hide();
+  if (cmd === 'close') {
+    if (win === settingsWin) {
+      win.close();
+      settingsWin = null;
+    } else {
+      win.hide();
+    }
+  }
   else if (cmd === 'minimize') win.minimize();
   else if (cmd === 'maximize') win.isMaximized() ? win.unmaximize() : win.maximize();
 });

@@ -256,6 +256,8 @@ def get_foreground_app_info() -> dict:
 
         if window_class in SHELL_CLASSES:
             is_app = False
+        elif low == "explorer.exe":
+            is_app = window_class == "CabinetWClass" and bool(title)
         elif low in SHELL_PROCESSES:
             is_app = False
         elif low in ("electron.exe", "python.exe", "pythonw.exe"):

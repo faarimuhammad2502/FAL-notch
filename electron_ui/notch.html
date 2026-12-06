@@ -53,12 +53,19 @@
       height: 36px;
       border-radius: 0 0 18px 18px;
     }
-    /* When a real application is focused: a tiny date + time pill. */
+    /* When a real application is focused: ultra-compact date + time pill. */
     #fal-notch.app-focus {
-      width: 176px;
-      height: 34px;
-      border-radius: 0 0 17px 17px;
+      width: 138px;
+      height: 26px;
+      border-radius: 0 0 13px 13px;
     }
+    #fal-notch.app-focus .ear-l,
+    #fal-notch.app-focus .ear-r {
+      width: 12px;
+      height: 12px;
+    }
+    #fal-notch.app-focus .ear-l { left: -12px; }
+    #fal-notch.app-focus .ear-r { right: -12px; }
     #fal-notch.banner-compact {
       width: 360px;
       height: 36px;
@@ -88,6 +95,7 @@
       display: none;
     }
     body.mode-floating #fal-notch,
+    body.mode-floating #fal-notch.app-focus,
     body.mode-floating #fal-notch.media-compact,
     body.mode-floating #fal-notch.banner-compact {
       border-radius: 999px;
@@ -131,17 +139,17 @@
       height: 100%;
       align-items: center;
       justify-content: center;
-      gap: 7px;
-      padding: 0 12px;
+      gap: 5px;
+      padding: 0 10px;
     }
     #fal-notch.app-focus #focus-view { display: flex; }
     #fal-notch.app-focus #idle-view,
     #fal-notch.app-focus #companion-view,
     #fal-notch.app-focus #compact-bar { display: none; }
     #fal-notch.expanded #focus-view { display: none; }
-    #focus-date { font-size: 11.5px; color: #94A3B8; font-weight: 700; }
-    #focus-time { font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: .3px; }
-    #focus-dot { width: 3px; height: 3px; border-radius: 50%; background: #38BDF8; box-shadow: 0 0 5px rgba(56, 189, 248, .8); }
+    #focus-date { font-size: 10.5px; color: #94A3B8; font-weight: 600; white-space: nowrap; }
+    #focus-time { font-size: 11.5px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: .2px; white-space: nowrap; }
+    #focus-dot { width: 2.5px; height: 2.5px; border-radius: 50%; background: #38BDF8; box-shadow: 0 0 4px rgba(56, 189, 248, .8); flex-shrink: 0; }
 
     #idle-clock {
       font-size: 15px;
@@ -1372,6 +1380,7 @@
       if (appFocused && lastState.config?.shrink_on_app_focus !== false) {
         notch.classList.remove('companion', 'media-compact');
         notch.classList.add('app-focus');
+        publishHitbox();
         return;
       }
       notch.classList.remove('app-focus');

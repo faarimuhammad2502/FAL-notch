@@ -21,6 +21,7 @@ def excepthook(exc_type, exc_val, exc_tb):
 sys.excepthook = excepthook
 
 ELECTRON_CANDIDATES = [
+    os.path.join(FAL_DIR, "electron_ui", "node_modules", "electron", "dist", "FAL.exe"),
     os.path.join(FAL_DIR, "electron_ui", "node_modules", "electron", "dist", "electron.exe"),
 ]
 

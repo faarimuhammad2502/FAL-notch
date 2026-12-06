@@ -206,7 +206,7 @@ class NotificationService:
         with self._lock:
             if not self._seeded:
                 self._seeded = True
-                for item in current[-10:]:
+                for item in current:
                     self._seen.add(item["id"])
                 self._history = list(reversed(current[-10:]))
                 return

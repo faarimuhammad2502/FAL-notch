@@ -274,7 +274,19 @@
     #fal-notch.banner-compact.hud-clip,
     #fal-notch.banner-compact.hud-info,
     #fal-notch.banner-compact.hud-timer { width: 210px; }
-    #fal-notch.banner-compact.hud-volume { width: 226px; }
+    #fal-notch.banner-compact.hud-volume { width: 204px; }
+    #fal-notch.banner-compact.hud-volume .cb-pill {
+      flex: 0 0 auto;
+      min-width: 44px;
+      padding: 0 9px;
+      font-variant-numeric: tabular-nums;
+    }
+    #fal-notch.banner-compact.hud-volume .cb-vol {
+      display: block;
+      flex: 1;
+      width: auto;
+      height: 6px;
+    }
     #fal-notch.banner-compact.hud-prayer { width: 300px; }
     #fal-notch.banner-compact.hud-notification { width: 360px; height: 52px; border-radius: 0 0 20px 20px; }
     #fal-notch.banner-compact.hud-notification #compact-bar {
@@ -320,7 +332,14 @@
       overflow: hidden;
       flex-shrink: 0;
     }
-    .cb-vol-fill { height: 100%; width: 50%; background: #38BDF8; border-radius: 3px; box-shadow: 0 0 6px rgba(56,189,248,.55); }
+    .cb-vol-fill {
+      height: 100%;
+      width: 50%;
+      background: #38BDF8;
+      border-radius: 3px;
+      box-shadow: 0 0 6px rgba(56,189,248,.55);
+      transition: width 120ms ease-out;
+    }
     #fal-notch.banner-compact.hud-volume .cb-vol { display: block; }
     #fal-notch.banner-compact.hud-volume #cb-eq,
     #fal-notch.banner-compact.hud-volume #cb-more,
@@ -626,11 +645,11 @@
     .lyrics-box {
       flex: 1; min-height: 0;
       background: #050B18; border: 1px solid #13223E; border-radius: 9px;
-      padding: 8px 14px; text-align: center;
-      display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px;
+      padding: 6px 12px; text-align: center;
+      display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 1px;
     }
-    .lyr-prev, .lyr-next { font-size: 11px; color: #64748B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-    .lyr-curr { font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .lyr-prev, .lyr-next { font-size: 10px; line-height: 1.25; color: #64748B; opacity: 0.88; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .lyr-curr { font-size: 11.5px; line-height: 1.3; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
     .lyr-curr .sky { color: #38BDF8; }
     .music-foot { display: flex; justify-content: space-between; align-items: center; }
     .music-foot .keycap { height: 24px; padding: 0 10px; }
@@ -1425,16 +1444,21 @@
       notch.classList.remove('companion', 'media-compact', 'app-focus');
       notch.classList.add('banner-compact', `hud-${hud.type || 'info'}`);
       const type = hud.type || 'info';
-      document.getElementById('cb-icon').textContent = HUD_ICONS[type] || '•';
+      const iconEl = document.getElementById('cb-icon');
       const text = document.getElementById('cb-text');
-      text.textContent = hud.message || 'Notifikasi';
-      text.title = hud.detail || hud.message || '';
       const vol = document.getElementById('cb-vol');
       if (type === 'volume') {
+        const muted = Boolean(hud.meta?.muted);
         const pct = Math.max(0, Math.min(100, Number(hud.meta?.percent ?? 0)));
-        document.getElementById('cb-vol-fill').style.width = `${pct}%`;
+        iconEl.textContent = muted ? '🔇' : '🔊';
+        text.textContent = muted ? '0%' : `${pct}%`;
+        text.title = `${pct}%`;
+        document.getElementById('cb-vol-fill').style.width = `${muted ? 0 : pct}%`;
         vol.style.display = 'block';
       } else {
+        iconEl.textContent = HUD_ICONS[type] || '•';
+        text.textContent = hud.message || 'Notifikasi';
+        text.title = hud.detail || hud.message || '';
         vol.style.display = 'none';
       }
       bannerTimeout = setTimeout(() => {

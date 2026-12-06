@@ -181,9 +181,8 @@ function findMydockFinderIni() {
   return mydockIniPath;
 }
 
-// Auto: sit on MyDockFinder's island line (menu bar height + small gap), so the
-// notch never hugs the very top edge. DIP-based, so it survives scaling and
-// other laptop resolutions. Falls back to flush (0) without MyDockFinder.
+// Auto: anchor flush to the top bezel (y = 0) by default.
+// Users can still adjust notch_top_offset manually (0..240 physical px) in Settings.
 function resolveNotchTopOffset() {
   let cfg = {};
   try {
@@ -193,29 +192,10 @@ function resolveNotchTopOffset() {
   if (manual !== undefined && manual !== null && manual !== '' && manual !== 'auto') {
     const value = Number(manual);
     if (Number.isFinite(value)) {
-      // Manual offsets are entered in physical px (as the settings slider says).
       const electronScale = screen.getPrimaryDisplay().scaleFactor || 1;
       return Math.max(0, Math.min(240, Math.round(Math.max(0, value) / electronScale)));
     }
   }
-  const iniPath = findMydockFinderIni();
-  if (!iniPath) return 0;
-  try {
-    const ini = readTextSmart(iniPath);
-    const height = /^finderheight\s*=\s*(\d+)/mi.exec(ini);
-    const offset = /^offset_y\s*=\s*(-?\d+)/mi.exec(ini);
-    const dpiMatch = /^screenDPI\s*=\s*([\d.]+)/mi.exec(ini);
-    if (height) {
-      const bar = parseInt(height[1], 10);
-      const extra = offset ? parseInt(offset[1], 10) : 0;
-      const ownDpi = dpiMatch ? parseFloat(dpiMatch[1]) : 1;
-      // MyDockFinder sizes in its own DPI units; convert to physical px, then to
-      // Electron DIP so the notch lands on the same line on any display/scale.
-      const physical = (bar + extra + 6) * (Number.isFinite(ownDpi) && ownDpi > 0 ? ownDpi : 1);
-      const electronScale = screen.getPrimaryDisplay().scaleFactor || 1;
-      return Math.max(0, Math.min(240, Math.round(physical / electronScale)));
-    }
-  } catch {}
   return 0;
 }
 

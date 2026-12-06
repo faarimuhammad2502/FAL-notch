@@ -107,44 +107,85 @@ def is_foreground_fullscreen() -> bool:
         return False
 
 
-_AUDIO_COM = threading.local()
+from concurrent.futures import ThreadPoolExecutor
+
+_AUDIO_EXEC = ThreadPoolExecutor(max_workers=1, thread_name_prefix="fal-audio-com")
+_AUDIO_COM_READY = False
+_AUDIO_ENDPOINT_CACHE = None
 
 
 def _ensure_audio_com():
-    """pycaw talks to Core Audio through COM. Every thread that touches it
-    (monitor loop, HTTP request thread, startup) needs its own CoInitialize,
-    otherwise ctypes raises an access violation and kills the process."""
-    if getattr(_AUDIO_COM, "ready", False):
+    """Run all pycaw/comtypes Core Audio calls on one dedicated COM-initialized
+    thread so COM pointers are never garbage-collected across apartments."""
+    global _AUDIO_COM_READY
+    if _AUDIO_COM_READY:
         return
     try:
-        ctypes.windll.ole32.CoInitializeEx(None, 0x2)  # STA
+        import comtypes
+        comtypes.CoInitializeEx(0x0)  # COINIT_MULTITHREADED
     except Exception:
         try:
-            ctypes.windll.ole32.CoInitialize(None)
+            ctypes.windll.ole32.CoInitializeEx(None, 0x0)
         except Exception:
             pass
-    _AUDIO_COM.ready = True
+    _AUDIO_COM_READY = True
 
 
 def _audio_endpoint():
+    global _AUDIO_ENDPOINT_CACHE
     _ensure_audio_com()
+    if _AUDIO_ENDPOINT_CACHE is not None:
+        return _AUDIO_ENDPOINT_CACHE
     from ctypes import cast, POINTER
     from comtypes import CLSCTX_ALL
     from pycaw.pycaw import AudioUtilities, IAudioEndpointVolume
 
     devices = AudioUtilities.GetSpeakers()
-    # pycaw versions differ: some expose Activate on the device wrapper, newer
-    # ones keep it on the underlying IMMDevice (_dev).
     activate = getattr(devices, "_dev", devices)
     interface = activate.Activate(IAudioEndpointVolume._iid_, CLSCTX_ALL, None)
-    return cast(interface, POINTER(IAudioEndpointVolume))
+    _AUDIO_ENDPOINT_CACHE = cast(interface, POINTER(IAudioEndpointVolume))
+    return _AUDIO_ENDPOINT_CACHE
+
+
+def _get_vol_worker():
+    global _AUDIO_ENDPOINT_CACHE
+    try:
+        vol = _audio_endpoint()
+        return int(round(vol.GetMasterVolumeLevelScalar() * 100)), bool(vol.GetMute())
+    except Exception:
+        _AUDIO_ENDPOINT_CACHE = None
+        return -1, False
+
+
+def _set_vol_worker(percent: int) -> int:
+    global _AUDIO_ENDPOINT_CACHE
+    try:
+        vol = _audio_endpoint()
+        value = max(0, min(100, int(percent)))
+        vol.SetMasterVolumeLevelScalar(value / 100.0, None)
+        if value > 0 and vol.GetMute():
+            vol.SetMute(False, None)
+        return value
+    except Exception:
+        _AUDIO_ENDPOINT_CACHE = None
+        return -1
+
+
+def _toggle_mute_worker() -> bool:
+    global _AUDIO_ENDPOINT_CACHE
+    try:
+        vol = _audio_endpoint()
+        vol.SetMute(not bool(vol.GetMute()), None)
+        return bool(vol.GetMute())
+    except Exception:
+        _AUDIO_ENDPOINT_CACHE = None
+        return False
 
 
 def get_system_volume_state():
     """Return (percent, muted) or (-1, False) when Core Audio is unavailable."""
     try:
-        vol = _audio_endpoint()
-        return int(round(vol.GetMasterVolumeLevelScalar() * 100)), bool(vol.GetMute())
+        return _AUDIO_EXEC.submit(_get_vol_worker).result(timeout=1.5)
     except Exception:
         return -1, False
 
@@ -155,21 +196,14 @@ def get_system_volume_percent() -> int:
 
 def set_system_volume_percent(percent: int) -> int:
     try:
-        vol = _audio_endpoint()
-        value = max(0, min(100, int(percent)))
-        vol.SetMasterVolumeLevelScalar(value / 100.0, None)
-        if value > 0 and vol.GetMute():
-            vol.SetMute(False, None)
-        return value
+        return _AUDIO_EXEC.submit(_set_vol_worker, percent).result(timeout=1.5)
     except Exception:
         return -1
 
 
 def toggle_system_mute() -> bool:
     try:
-        vol = _audio_endpoint()
-        vol.SetMute(not bool(vol.GetMute()), None)
-        return bool(vol.GetMute())
+        return _AUDIO_EXEC.submit(_toggle_mute_worker).result(timeout=1.5)
     except Exception:
         return False
 
@@ -529,7 +563,7 @@ class FALBackendState:
                         if self.config.get("volume_hud_enabled", True):
                             self._emit_hud(
                                 "volume",
-                                "Mute" if muted else f"Volume {vol}%",
+                                f"{vol}%" if not muted else "0%",
                                 is_on=not muted,
                                 duration=1.6,
                                 meta={"percent": vol, "muted": muted},
@@ -772,6 +806,18 @@ class FALBackendState:
                 vk = 0xAF if body.get("delta", 0) > 0 else 0xAE
                 ctypes.windll.user32.keybd_event(vk, 0, 0, 0)
                 ctypes.windll.user32.keybd_event(vk, 0, 2, 0)
+                time.sleep(0.03)
+                vol, muted = get_system_volume_state()
+                if vol >= 0:
+                    self._last_vol, self._last_mute = vol, muted
+                    if self.config.get("volume_hud_enabled", True):
+                        self._emit_hud(
+                            "volume",
+                            f"{vol}%" if not muted else "0%",
+                            is_on=not muted,
+                            duration=1.6,
+                            meta={"percent": vol, "muted": muted},
+                        )
         elif act in ("volume_step", "volume_set", "volume_mute"):
             if act == "volume_mute":
                 toggle_system_mute()
@@ -789,7 +835,7 @@ class FALBackendState:
             if vol >= 0 and self.config.get("volume_hud_enabled", True):
                 self._emit_hud(
                     "volume",
-                    "Mute" if muted else f"Volume {vol}%",
+                    f"{vol}%" if not muted else "0%",
                     is_on=not muted,
                     duration=1.6,
                     meta={"percent": vol, "muted": muted},

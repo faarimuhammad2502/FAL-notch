@@ -271,13 +271,23 @@ class PrayerScheduleManager:
                     self.last_date_str = now_date_str
                     self._recalculate()
                 
-                # Cek apakah waktu sholat telah tiba
+                # Cek apakah waktu sholat telah tiba. Bandingkan datetime, bukan
+                # string menit, supaya alert tetap muncul setelah laptop sleep dan
+                # tidak terlewat saat polling bergeser sedikit.
                 for prayer_name, p_time in self.schedule.items():
                     key = f"{now_date_str}_{prayer_name}"
-                    if now_time_str == p_time and key not in self.alerted_today:
+                    if key in self.alerted_today or not p_time:
+                        continue
+                    try:
+                        hh, mm = [int(x) for x in p_time.split(":")]
+                        scheduled = now.replace(hour=hh, minute=mm, second=0, microsecond=0)
+                        late_by = (now - scheduled).total_seconds()
+                    except Exception:
+                        continue
+                    if 0 <= late_by <= 90:
                         self.alerted_today.add(key)
                         if self.on_prayer_alert:
-                            self.on_prayer_alert(prayer_name, self.city)
+                            self.on_prayer_alert(prayer_name, self.city, p_time)
                 
                 # Periksa perpindahan lokasi setiap 30 menit
                 if time.time() - last_loc_check > 1800:
@@ -288,6 +298,12 @@ class PrayerScheduleManager:
                 pass
             
             time.sleep(15) # Polling halus setiap 15 detik
+
+    def trigger_test(self, prayer_name: Optional[str] = None):
+        """Fire the same alert path as a real prayer time (used by Settings)."""
+        name = prayer_name or self.get_next_prayer()[0]
+        if self.on_prayer_alert:
+            self.on_prayer_alert(name, self.city, datetime.now().strftime("%H:%M"))
 
     def stop(self):
         self.running = False

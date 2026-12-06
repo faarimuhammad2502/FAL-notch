@@ -563,6 +563,20 @@
             <div><div class="card-title">Pause Music on Adzan</div><div class="card-desc">Jeda pemutaran musik otomatis ketika masuk waktu sholat.</div></div>
             <button class="toggle" data-tog="pause_music_adzan" onclick="toggleCfg('pause_music_adzan')"><div class="toggle-knob"></div></button>
           </div>
+          <div class="card">
+            <div><div class="card-title">Adzan Audio</div><div class="card-desc">Putar rekaman adzan saat waktu sholat tiba.</div></div>
+            <button class="toggle" data-tog="adzan_enabled" onclick="toggleCfg('adzan_enabled')"><div class="toggle-knob"></div></button>
+          </div>
+          <div class="card">
+            <div><div class="card-title">Volume Adzan</div><div class="card-desc">Kerasnya rekaman adzan (musik sistem tidak ikut berubah).</div></div>
+            <div class="seg-group" style="align-items:center;">
+              <button class="seg-btn" data-cfg="adzan_volume" data-val="60" onclick="setCfg('adzan_volume',60)">60%</button>
+              <button class="seg-btn" data-cfg="adzan_volume" data-val="80" onclick="setCfg('adzan_volume',80)">80%</button>
+              <button class="seg-btn" data-cfg="adzan_volume" data-val="100" onclick="setCfg('adzan_volume',100)">100%</button>
+              <button class="seg-btn" onclick="action({action:'adzan_test'})">Tes</button>
+              <button class="seg-btn" onclick="action({action:'adzan_stop'})">Stop</button>
+            </div>
+          </div>
           <div class="card" style="flex-direction:column;align-items:stretch;gap:10px;">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
               <div>
@@ -581,7 +595,29 @@
         <!-- 6: NOTIFICATIONS & OSD -->
         <div data-page="6" class="sec-page">
           <div class="sec-title">Notifications &amp; OSD</div>
-          <div class="sec-sub">Tampilan indikator Caps Lock &amp; Volume HUD di notch atas.</div>
+          <div class="sec-sub">Notifikasi Windows, status Caps Lock, dan Volume HUD di notch atas.</div>
+          <div class="card">
+            <div><div class="card-title">Windows Notifications</div><div class="card-desc">Tampilkan semua notifikasi Windows di notch secara real-time.</div></div>
+            <button class="toggle" data-tog="windows_notifications_enabled" onclick="toggleCfg('windows_notifications_enabled')"><div class="toggle-knob"></div></button>
+          </div>
+          <div class="card">
+            <div>
+              <div class="card-title">Shrink on App Focus</div>
+              <div class="card-desc" id="notif-access-label">Notch mengecil menjadi tanggal + jam saat aplikasi lain aktif.</div>
+            </div>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <button class="seg-btn" onclick="action({action:'notifications_request_access'})">Minta Akses</button>
+              <button class="toggle" data-tog="shrink_on_app_focus" onclick="toggleCfg('shrink_on_app_focus')"><div class="toggle-knob"></div></button>
+            </div>
+          </div>
+          <div class="card">
+            <div><div class="card-title">Durasi Banner</div><div class="card-desc">Berapa lama notifikasi singgah di notch sebelum mengecil.</div></div>
+            <div class="seg-group">
+              <button class="seg-btn" data-cfg="notification_duration" data-val="3" onclick="setCfg('notification_duration',3)">3s</button>
+              <button class="seg-btn" data-cfg="notification_duration" data-val="4" onclick="setCfg('notification_duration',4)">4s</button>
+              <button class="seg-btn" data-cfg="notification_duration" data-val="6" onclick="setCfg('notification_duration',6)">6s</button>
+            </div>
+          </div>
           <div class="card">
             <div><div class="card-title">Caps Lock HUD</div><div class="card-desc">Tampilkan status Caps Lock ON/OFF di notch.</div></div>
             <button class="toggle" data-tog="caps_hud_enabled" onclick="toggleCfg('caps_hud_enabled')"><div class="toggle-knob"></div></button>
@@ -746,6 +782,17 @@
         const modeStr = st.prayer.manual_mode ? 'Manual' : 'Auto IP';
         const lbl = document.getElementById('prayer-loc-label');
         if (lbl) lbl.textContent = `${st.prayer.city || '—'} (${st.prayer.lat}, ${st.prayer.lon} • ${tzStr} • ${modeStr})`;
+      }
+      const accLabel = document.getElementById('notif-access-label');
+      if (accLabel) {
+        const accMap = {
+          allowed: 'Akses notifikasi Windows: diizinkan.',
+          denied: 'Akses notifikasi ditolak. Izinkan lewat Windows Settings.',
+          unspecified: 'Akses notifikasi belum diberikan. Klik Minta Akses.',
+          unavailable: 'Modul winsdk tidak tersedia di perangkat ini.',
+          error: 'Listener notifikasi berhenti. Klik Minta Akses.',
+        };
+        accLabel.textContent = `${accMap[st.notification_access] || 'Status akses: ' + (st.notification_access || 'unknown')} Notch mengecil saat aplikasi lain aktif.`;
       }
       const bl = document.getElementById('inp-blacklist');
       if (document.activeElement !== bl && Array.isArray(st.config.blacklist)) {

@@ -53,8 +53,14 @@
       height: 36px;
       border-radius: 0 0 18px 18px;
     }
+    /* When a real application is focused: a tiny date + time pill. */
+    #fal-notch.app-focus {
+      width: 176px;
+      height: 34px;
+      border-radius: 0 0 17px 17px;
+    }
     #fal-notch.banner-compact {
-      width: 410px;
+      width: 360px;
       height: 36px;
       border-radius: 0 0 18px 18px;
     }
@@ -117,6 +123,25 @@
     #fal-notch.expanded #idle-view,
     #fal-notch.media-compact #idle-view,
     #fal-notch.banner-compact #idle-view { display: none; }
+
+    /* App-focus clock-only pill */
+    #focus-view {
+      display: none;
+      width: 100%;
+      height: 100%;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 0 12px;
+    }
+    #fal-notch.app-focus #focus-view { display: flex; }
+    #fal-notch.app-focus #idle-view,
+    #fal-notch.app-focus #companion-view,
+    #fal-notch.app-focus #compact-bar { display: none; }
+    #fal-notch.expanded #focus-view { display: none; }
+    #focus-date { font-size: 11.5px; color: #94A3B8; font-weight: 700; }
+    #focus-time { font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: .3px; }
+    #focus-dot { width: 3px; height: 3px; border-radius: 50%; background: #38BDF8; box-shadow: 0 0 5px rgba(56, 189, 248, .8); }
 
     #idle-clock {
       font-size: 15px;
@@ -229,6 +254,7 @@
 
     .cb-pill {
       flex: 1;
+      min-width: 0;
       height: 22px;
       background: transparent;
       border: none;
@@ -244,6 +270,86 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    #fal-notch.banner-compact.hud-caps,
+    #fal-notch.banner-compact.hud-clip,
+    #fal-notch.banner-compact.hud-info,
+    #fal-notch.banner-compact.hud-timer { width: 210px; }
+    #fal-notch.banner-compact.hud-volume { width: 226px; }
+    #fal-notch.banner-compact.hud-prayer { width: 300px; }
+    #fal-notch.banner-compact.hud-notification { width: 360px; height: 52px; border-radius: 0 0 20px 20px; }
+    #fal-notch.banner-compact.hud-notification #compact-bar {
+      padding: 0 12px;
+      gap: 8px;
+      transform: none;
+      align-items: center;
+    }
+    #fal-notch.banner-compact.hud-notification .cb-pill {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      white-space: normal;
+      overflow: hidden;
+      text-align: left;
+      justify-content: flex-start;
+      line-height: 1.28;
+      font-size: 11.5px;
+      height: auto;
+      padding: 0;
+    }
+    .cb-more {
+      display: none;
+      flex-shrink: 0;
+      height: 21px;
+      padding: 0 8px;
+      border-radius: 7px;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      background: rgba(56, 189, 248, 0.14);
+      color: #7DD3FC;
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    #fal-notch.banner-compact.hud-notification .cb-more { display: inline-flex; align-items: center; }
+    .cb-vol {
+      display: none;
+      width: 58px;
+      height: 5px;
+      border-radius: 3px;
+      background: #12203A;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .cb-vol-fill { height: 100%; width: 50%; background: #38BDF8; border-radius: 3px; box-shadow: 0 0 6px rgba(56,189,248,.55); }
+    #fal-notch.banner-compact.hud-volume .cb-vol { display: block; }
+    #fal-notch.banner-compact.hud-volume #cb-eq,
+    #fal-notch.banner-compact.hud-volume #cb-more,
+    #fal-notch.banner-compact.hud-caps #cb-eq,
+    #fal-notch.banner-compact.hud-caps #cb-more,
+    #fal-notch.banner-compact.hud-prayer #cb-eq,
+    #fal-notch.banner-compact.hud-prayer #cb-more,
+    #fal-notch.banner-compact.hud-info #cb-eq,
+    #fal-notch.banner-compact.hud-info #cb-more,
+    #fal-notch.banner-compact.hud-timer #cb-eq,
+    #fal-notch.banner-compact.hud-timer #cb-more,
+    #fal-notch.banner-compact.hud-notification #cb-eq { display: none; }
+    #fal-notch.banner-compact.hud-notification #compact-bar { cursor: pointer; }
+
+    /* Notification history list (Today → Notif) */
+    .notif-row {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 7px 8px;
+      border-radius: 9px;
+      background: #0A1526;
+      border: 1px solid #15243E;
+    }
+    .notif-head { display: flex; justify-content: space-between; gap: 8px; font-size: 10.5px; color: #7DD3FC; font-weight: 700; }
+    .notif-time { color: #64748B; font-weight: 600; flex-shrink: 0; }
+    .notif-title { font-size: 12px; font-weight: 700; color: #F8FAFC; }
+    .notif-body { font-size: 11px; color: #94A3B8; line-height: 1.35; word-break: break-word; }
+    .notif-clear { width: 100%; height: 24px; border-radius: 8px; border: 1px solid #1E3359; background: #0A1526; color: #94A3B8; font-size: 11px; cursor: pointer; }
 
     @keyframes eqPulse {
       0%, 100% { height: 4px; }
@@ -729,13 +835,22 @@
         </svg>
       </div>
 
+      <!-- APP-FOCUS DATE + TIME PILL -->
+      <div id="focus-view">
+        <span id="focus-date">06 Des</span>
+        <span id="focus-dot" aria-hidden="true"></span>
+        <span id="focus-time">14:32</span>
+      </div>
+
       <!-- COMPACT MEDIA / BANNER -->
       <div id="compact-bar">
         <span id="cb-icon" style="color:#38BDF8; font-weight:800; font-size:12px;">♪</span>
         <div id="cb-text" class="cb-pill">Playing Music...</div>
+        <button id="cb-more" class="cb-more" title="Lihat Selengkapnya" onclick="event.stopPropagation(); openNotificationDetail()">Lihat Selengkapnya</button>
         <div id="cb-eq" class="eq-wrap">
           <div class="eq-b"></div><div class="eq-b"></div><div class="eq-b"></div><div class="eq-b"></div>
         </div>
+        <div id="cb-vol" class="cb-vol"><div id="cb-vol-fill" class="cb-vol-fill"></div></div>
       </div>
 
       <!-- EXPANDED DASHBOARD -->
@@ -756,6 +871,7 @@
                 <div class="seg-switch">
                   <button id="btn-sub-tasks" class="seg-btn active" onclick="switchSubMode('tasks')">Tasks</button>
                   <button id="btn-sub-clip" class="seg-btn" onclick="switchSubMode('clip')">Clipboard</button>
+                  <button id="btn-sub-notif" class="seg-btn" onclick="switchSubMode('notif')">Notif</button>
                 </div>
                 <span id="lbl-today-city" style="font-size:11.5px; color:#94A3B8;">Kota Jakarta Timur</span>
               </div>
@@ -763,6 +879,7 @@
                 <div style="color:#64748B;font-size:11.5px;text-align:center;margin:auto;">Memuat task...</div>
               </div>
               <div id="list-clip" class="scroll-list" style="display:none;"></div>
+              <div id="list-notif" class="scroll-list" style="display:none;"></div>
               <div id="task-add-bar" class="task-add-bar">
                 <input id="inp-new-task" type="text" placeholder="Add a task..." onkeydown="if(event.key==='Enter') addTask()" />
                 <button class="keycap" style="width:30px; height:26px; color:#38BDF8; font-size:14px;" onclick="addTask()">+</button>
@@ -777,6 +894,8 @@
             <span class="prayer-city"><span id="lbl-prayer-city">Kota Jakarta Timur</span><small id="lbl-prayer-time"> · --:-- WIB</small></span>
             <div style="display:flex; align-items:center; gap:8px;">
               <span id="lbl-prayer-cd" class="countdown-pill">Menuju Dzuhur</span>
+              <button class="keycap" style="height:24px; padding:0 9px;" onclick="apiAction({action:'adzan_test'})">Tes Adzan</button>
+              <button id="btn-adzan-stop" class="keycap" style="height:24px; padding:0 9px; display:none;" onclick="apiAction({action:'adzan_stop'})">Stop</button>
               <button class="keycap" style="height:24px; padding:0 9px;" onclick="apiAction({action:'prayer_refresh'})">Refresh</button>
             </div>
           </div>
@@ -872,7 +991,9 @@
             </div>
           </div>
           <div class="focus-tools">
-            <button class="keycap" onclick="apiAction({action:'quick_mute'})">Mute</button>
+            <button class="keycap" onclick="apiAction({action:'volume_step', delta:-5})">Vol −</button>
+            <button class="keycap" onclick="apiAction({action:'volume_step', delta:5})">Vol +</button>
+            <button class="keycap" onclick="apiAction({action:'volume_mute'})">Mute</button>
             <button class="keycap" onclick="apiAction({action:'quick_lock'})">Kunci PC</button>
             <button class="keycap" onclick="triggerCompanion()">Animasi Notch</button>
           </div>
@@ -959,10 +1080,13 @@
     let lastState = null;
     let lastHudSeq = 0;
     let lastAwakenSeq = 0;
+    let eventsInitialized = false;
     let bannerTimeout = null;
     let companionTimeout = null;
+    let appFocused = false;
     let calYear = new Date().getFullYear();
     let calMonth = new Date().getMonth();
+    let lastDateLabel = '';
 
     // Hitbox click-through sync
     function publishHitbox() {
@@ -975,8 +1099,11 @@
     function expandNotch() {
       clearTimeout(leaveTimer);
       if (isHovered) return;
+      // A notification banner keeps its "Lihat" button clickable instead of
+      // expanding under the cursor the moment the pointer arrives.
+      if (notch.classList.contains('banner-compact') && notch.classList.contains('hud-notification')) return;
       isHovered = true;
-      notch.classList.remove('companion');
+      notch.classList.remove('companion', 'app-focus');
       notch.classList.add('expanded');
       if (lastState && lastState.media && lastState.media.is_playing) {
         switchTab(2);
@@ -1016,6 +1143,12 @@
       e.preventDefault();
       apiAction({ action: 'volume_wheel', delta: -e.deltaY });
     }, { passive: false });
+
+    document.getElementById('compact-bar').addEventListener('click', () => {
+      if (notch.classList.contains('banner-compact') && notch.classList.contains('hud-notification')) {
+        openNotificationDetail();
+      }
+    });
 
     // Drag & Drop Shelf
     notch.addEventListener('dragover', (e) => {
@@ -1059,8 +1192,10 @@
       document.getElementById('list-tasks').style.display = m === 'tasks' ? 'flex' : 'none';
       document.getElementById('task-add-bar').style.display = m === 'tasks' ? 'flex' : 'none';
       document.getElementById('list-clip').style.display = m === 'clip' ? 'flex' : 'none';
+      document.getElementById('list-notif').style.display = m === 'notif' ? 'flex' : 'none';
       document.getElementById('btn-sub-tasks').classList.toggle('active', m === 'tasks');
       document.getElementById('btn-sub-clip').classList.toggle('active', m === 'clip');
+      document.getElementById('btn-sub-notif').classList.toggle('active', m === 'notif');
     }
 
     function renderCalendar() {
@@ -1107,6 +1242,14 @@
             clearInterval(focusTimer);
             focusTimer = null;
             renderFocus();
+            apiAction({
+              action: 'hud_emit',
+              type: 'timer',
+              message: 'Sesi fokus selesai',
+              detail: 'Waktunya istirahat sejenak. Regangkan badan dan lihat jauh selama 20 detik.',
+              duration: 5,
+            });
+            apiAction({ action: 'chime' });
           }
         }, 1000);
       }
@@ -1207,6 +1350,12 @@
     function syncCompactState() {
       if (!lastState || isHovered) return;
       if (notch.classList.contains('banner-compact')) return;
+      if (appFocused && lastState.config?.shrink_on_app_focus !== false) {
+        notch.classList.remove('companion', 'media-compact');
+        notch.classList.add('app-focus');
+        return;
+      }
+      notch.classList.remove('app-focus');
       if (lastState.media?.has_media && lastState.media?.is_playing && lastState.config?.music_auto_show !== false) {
         notch.classList.remove('companion');
         notch.classList.add('media-compact');
@@ -1257,11 +1406,92 @@
       document.getElementById('arc-orb').setAttribute('fill', col);
     }
 
+    const HUD_ICONS = { caps: '⇪', volume: '🔊', prayer: '☾', notification: '◆', clip: '⧉', info: '•', timer: '⏱' };
+    const BANNER_CLASSES = ['banner-compact', 'hud-caps', 'hud-volume', 'hud-prayer', 'hud-notification', 'hud-clip', 'hud-info', 'hud-timer'];
+
+    function clearBannerClasses() {
+      notch.classList.remove(...BANNER_CLASSES);
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, (c) => (
+        { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+      ));
+    }
+
+    function showHud(hud) {
+      clearTimeout(bannerTimeout);
+      clearBannerClasses();
+      notch.classList.remove('companion', 'media-compact', 'app-focus');
+      notch.classList.add('banner-compact', `hud-${hud.type || 'info'}`);
+      const type = hud.type || 'info';
+      document.getElementById('cb-icon').textContent = HUD_ICONS[type] || '•';
+      const text = document.getElementById('cb-text');
+      text.textContent = hud.message || 'Notifikasi';
+      text.title = hud.detail || hud.message || '';
+      const vol = document.getElementById('cb-vol');
+      if (type === 'volume') {
+        const pct = Math.max(0, Math.min(100, Number(hud.meta?.percent ?? 0)));
+        document.getElementById('cb-vol-fill').style.width = `${pct}%`;
+        vol.style.display = 'block';
+      } else {
+        vol.style.display = 'none';
+      }
+      bannerTimeout = setTimeout(() => {
+        clearBannerClasses();
+        syncCompactState();
+      }, Math.max(1, Number(hud.duration || 2.5)) * 1000);
+      publishHitbox();
+    }
+
+    function openNotificationDetail() {
+      clearTimeout(bannerTimeout);
+      clearBannerClasses();
+      isHovered = true;
+      notch.classList.remove('media-compact', 'companion', 'app-focus');
+      notch.classList.add('expanded');
+      window.falAPI.setIgnoreMouse(false);
+      switchTab(0);
+      switchSubMode('notif');
+      publishHitbox();
+    }
+
+    let lastNotifSig = '';
+    function renderNotifications(st) {
+      const box = document.getElementById('list-notif');
+      if (!box) return;
+      const items = st.notifications || [];
+      const access = st.notification_access || 'unknown';
+      const sig = `${access}|${items.map((n) => n.id + n.ts).join(',')}`;
+      if (sig === lastNotifSig) return;
+      lastNotifSig = sig;
+      if (!items.length) {
+        box.innerHTML = `<div style="color:#64748B;font-size:11.5px;text-align:center;margin:auto;line-height:1.7;">Belum ada notifikasi Windows.<br>Akses: ${escapeHtml(access)}</div>`;
+        return;
+      }
+      box.innerHTML = items.map((n) => `
+        <div class="notif-row">
+          <div class="notif-head"><span>${escapeHtml(n.app || 'Windows')}</span><span class="notif-time">${escapeHtml(n.time || '')}</span></div>
+          <div class="notif-title">${escapeHtml(n.title || '')}</div>
+          <div class="notif-body">${escapeHtml(n.body || '')}</div>
+        </div>`).join('') +
+        `<button class="notif-clear" onclick="apiAction({action:'notifications_clear'})">Bersihkan riwayat</button>`;
+    }
+
     function applyState(st) {
       lastState = st;
       document.body.classList.toggle('mode-floating', st.config?.display_mode === 'floating');
       notch.classList.toggle('hidden-fs', Boolean(st.fullscreen) && !isHovered);
       document.getElementById('idle-clock').textContent = st.time;
+      document.getElementById('focus-date').textContent = st.date_label || '';
+      document.getElementById('focus-time').textContent = st.time || '';
+      if (st.date_label && st.date_label !== lastDateLabel) {
+        lastDateLabel = st.date_label;
+        calYear = new Date().getFullYear();
+        calMonth = new Date().getMonth();
+        renderCalendar();
+      }
+      appFocused = Boolean(st.system?.is_app_focused);
       document.getElementById('idle-bat-pct').textContent = `${st.battery.percent}%`;
       document.getElementById('idle-bat-fill').style.width = `${Math.max(8, st.battery.percent)}%`;
       document.getElementById('idle-bat-fill').style.background =
@@ -1295,6 +1525,11 @@
               <button class="keycap" style="height:18px;padding:0 8px;color:#38BDF8;" data-clip="${encodeURIComponent(c)}" onclick="apiAction({action:'clip_copy', text:decodeURIComponent(this.dataset.clip)})">Salin</button>
             </div>`).join('')
         : `<div style="color:#64748B;font-size:11px;text-align:center;margin:auto;">Belum ada riwayat salinan</div>`;
+
+      // Windows notifications
+      renderNotifications(st);
+      const adzanStop = document.getElementById('btn-adzan-stop');
+      if (adzanStop) adzanStop.style.display = st.adzan?.playing ? 'inline-flex' : 'none';
 
       // Prayer
       document.getElementById('lbl-prayer-city').textContent = st.prayer.city;
@@ -1369,25 +1604,23 @@
           }).join('')
         : `<div class="empty">Tarik &amp; lepas file ke sini untuk transit cepat</div>`;
 
-      // Events
-      if (st.hud_event && st.hud_event.seq > lastHudSeq) {
-        lastHudSeq = st.hud_event.seq;
-        if (!isHovered) {
-          clearTimeout(bannerTimeout);
-          notch.classList.remove('companion', 'media-compact');
-          notch.classList.add('banner-compact');
-          document.getElementById('cb-icon').textContent = '•';
-          document.getElementById('cb-text').textContent = st.hud_event.message;
-          document.getElementById('cb-eq').style.display = 'none';
-          bannerTimeout = setTimeout(() => {
-            notch.classList.remove('banner-compact');
-            syncCompactState();
-          }, (st.hud_event.duration || 2.5) * 1000);
+      // Events. The first snapshot only records the sequence numbers so a
+      // page reload does not replay the previous banner.
+      if (!eventsInitialized) {
+        eventsInitialized = true;
+        lastHudSeq = st.hud_event?.seq || 0;
+        lastAwakenSeq = st.awaken_event?.seq || 0;
+      } else {
+        if (st.hud_event && st.hud_event.seq < lastHudSeq) lastHudSeq = 0;
+        if (st.hud_event && st.hud_event.seq > lastHudSeq) {
+          lastHudSeq = st.hud_event.seq;
+          if (!isHovered) showHud(st.hud_event);
         }
-      }
-      if (st.awaken_event && st.awaken_event.seq > lastAwakenSeq) {
-        lastAwakenSeq = st.awaken_event.seq;
-        showCompanion(st.awaken_event.mode, st.awaken_event.duration);
+        if (st.awaken_event && st.awaken_event.seq < lastAwakenSeq) lastAwakenSeq = 0;
+        if (st.awaken_event && st.awaken_event.seq > lastAwakenSeq) {
+          lastAwakenSeq = st.awaken_event.seq;
+          showCompanion(st.awaken_event.mode, st.awaken_event.duration);
+        }
       }
 
       syncCompactState();

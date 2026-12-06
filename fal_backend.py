@@ -18,6 +18,8 @@ if FAL_DIR not in sys.path:
 from media_service import WindowsMediaWatcher, MediaInfo, LyricsService
 from fal_bridge import FALBridgeServer, send_to_jarvis
 from prayer_service import PrayerScheduleManager
+from notification_service import NotificationService
+from adhan_service import AdhanPlayer, find_adhan_file
 
 
 def _load_json(path: str, default):
@@ -68,6 +70,11 @@ DEFAULT_CONFIG = {
     "display_mode": "flush",
     "ui_scale": 85,
     "notch_top_offset": "auto",
+    "windows_notifications_enabled": True,
+    "shrink_on_app_focus": True,
+    "notification_duration": 4.0,
+    "adzan_volume": 80,
+    "adzan_file": "",
     "blacklist": ["valorant.exe"],
 }
 
@@ -100,17 +107,142 @@ def is_foreground_fullscreen() -> bool:
         return False
 
 
-def get_system_volume_percent() -> int:
+_AUDIO_COM = threading.local()
+
+
+def _ensure_audio_com():
+    """pycaw talks to Core Audio through COM. Every thread that touches it
+    (monitor loop, HTTP request thread, startup) needs its own CoInitialize,
+    otherwise ctypes raises an access violation and kills the process."""
+    if getattr(_AUDIO_COM, "ready", False):
+        return
     try:
-        from ctypes import POINTER, cast
-        from comtypes import CLSCTX_ALL
-        from pycaw.pycaw import AudioUtilities, IAudioEndpointVolume
-        devices = AudioUtilities.GetSpeakers()
-        interface = devices.Activate(IAudioEndpointVolume._iid_, CLSCTX_ALL, None)
-        vol = cast(interface, POINTER(IAudioEndpointVolume))
-        return int(round(vol.GetMasterVolumeLevelScalar() * 100))
+        ctypes.windll.ole32.CoInitializeEx(None, 0x2)  # STA
+    except Exception:
+        try:
+            ctypes.windll.ole32.CoInitialize(None)
+        except Exception:
+            pass
+    _AUDIO_COM.ready = True
+
+
+def _audio_endpoint():
+    _ensure_audio_com()
+    from ctypes import cast, POINTER
+    from comtypes import CLSCTX_ALL
+    from pycaw.pycaw import AudioUtilities, IAudioEndpointVolume
+
+    devices = AudioUtilities.GetSpeakers()
+    # pycaw versions differ: some expose Activate on the device wrapper, newer
+    # ones keep it on the underlying IMMDevice (_dev).
+    activate = getattr(devices, "_dev", devices)
+    interface = activate.Activate(IAudioEndpointVolume._iid_, CLSCTX_ALL, None)
+    return cast(interface, POINTER(IAudioEndpointVolume))
+
+
+def get_system_volume_state():
+    """Return (percent, muted) or (-1, False) when Core Audio is unavailable."""
+    try:
+        vol = _audio_endpoint()
+        return int(round(vol.GetMasterVolumeLevelScalar() * 100)), bool(vol.GetMute())
+    except Exception:
+        return -1, False
+
+
+def get_system_volume_percent() -> int:
+    return get_system_volume_state()[0]
+
+
+def set_system_volume_percent(percent: int) -> int:
+    try:
+        vol = _audio_endpoint()
+        value = max(0, min(100, int(percent)))
+        vol.SetMasterVolumeLevelScalar(value / 100.0, None)
+        if value > 0 and vol.GetMute():
+            vol.SetMute(False, None)
+        return value
     except Exception:
         return -1
+
+
+def toggle_system_mute() -> bool:
+    try:
+        vol = _audio_endpoint()
+        vol.SetMute(not bool(vol.GetMute()), None)
+        return bool(vol.GetMute())
+    except Exception:
+        return False
+
+
+# Shell surfaces that are not "an app the user opened". Explorer windows are
+# still counted as apps because their class is CabinetWClass, not Progman.
+SHELL_PROCESSES = {
+    "explorer.exe",
+    "searchhost.exe",
+    "searchapp.exe",
+    "startmenuexperiencehost.exe",
+    "shellexperiencehost.exe",
+    "lockapp.exe",
+    "textinputhost.exe",
+    "sihost.exe",
+}
+SHELL_CLASSES = {
+    "Progman",
+    "WorkerW",
+    "Shell_TrayWnd",
+    "Shell_SecondaryTrayWnd",
+}
+
+
+def get_foreground_app_info() -> dict:
+    empty = {"name": "", "title": "", "class": "", "is_app": False}
+    if sys.platform != "win32":
+        return empty
+    try:
+        user32 = ctypes.windll.user32
+        hwnd = user32.GetForegroundWindow()
+        if not hwnd or not user32.IsWindowVisible(hwnd):
+            return empty
+
+        title_buf = ctypes.create_unicode_buffer(512)
+        user32.GetWindowTextW(hwnd, title_buf, 512)
+        title = title_buf.value.strip()
+
+        class_buf = ctypes.create_unicode_buffer(256)
+        user32.GetClassNameW(hwnd, class_buf, 256)
+        window_class = class_buf.value
+
+        pid = ctypes.c_ulong()
+        user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+        try:
+            process_name = psutil.Process(pid.value).name()
+        except Exception:
+            process_name = ""
+        low = process_name.lower()
+
+        if window_class in SHELL_CLASSES:
+            is_app = False
+        elif low in SHELL_PROCESSES:
+            is_app = False
+        elif low in ("electron.exe", "python.exe", "pythonw.exe"):
+            # FAL runs on Electron. Any Electron window titled FAL is ours, so
+            # opening Settings or the notch itself must not trigger the shrink.
+            is_app = bool(title) and "FAL" not in title.upper()
+        else:
+            is_app = bool(title)
+
+        return {
+            "name": process_name,
+            "title": title[:120],
+            "class": window_class[:80],
+            "is_app": bool(is_app),
+        }
+    except Exception:
+        return empty
+
+
+MONTHS_ID = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"]
+DAYS_ID = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"]
 
 
 def get_clipboard_text() -> str:
@@ -207,14 +339,24 @@ class FALBackendState:
         self.jarvis_state = {"state": "STANDBY", "subtext": "Asisten lokal siap menerima instruksi dari FAL."}
 
         self._last_caps = (ctypes.windll.user32.GetKeyState(0x14) & 1) != 0
-        self._last_vol = get_system_volume_percent()
+        self._last_vol, self._last_mute = get_system_volume_state()
+        self._last_vol_check = 0.0
+        self._foreground = get_foreground_app_info()
+        self._last_fg_check = 0.0
+
+        self.notifications = []
+        self.notification_seq = 0
+        self.adhan_player = AdhanPlayer(on_finished=self._on_adhan_finished)
 
         self.prayer_manager = PrayerScheduleManager(on_prayer_alert=self._on_prayer_alert)
         self.prayer_manager.start()
         self.media_watcher = WindowsMediaWatcher(on_update=self._on_media_update)
         self.bridge_server = FALBridgeServer(callback=self._on_bridge_payload)
+        self.notification_service = NotificationService(on_notification=self._on_notification)
 
         self.running = True
+        self.adhan_player.start()
+        self.notification_service.start()
         self.media_watcher.start()
         self.bridge_server.start()
         threading.Thread(target=self._monitor_loop, daemon=True).start()
@@ -226,7 +368,8 @@ class FALBackendState:
             self.config["water_ml"] = 0
             _save_json(CONFIG_PATH, self.config)
 
-    def _emit_hud(self, hud_type: str, message: str, is_on: bool = True, duration: float = 2.5):
+    def _emit_hud(self, hud_type: str, message: str, is_on: bool = True, duration: float = 2.5,
+                  meta: dict = None, detail: str = ""):
         with self.lock:
             self.hud_seq += 1
             self.hud_event = {
@@ -235,6 +378,8 @@ class FALBackendState:
                 "message": message,
                 "is_on": is_on,
                 "duration": duration,
+                "meta": dict(meta or {}),
+                "detail": detail or "",
             }
 
     def _emit_awaken(self, mode: str, duration: int = 25):
@@ -246,11 +391,73 @@ class FALBackendState:
                 "duration": duration,
             }
 
-    def _on_prayer_alert(self, prayer_name: str, city: str):
+    def _on_prayer_alert(self, prayer_name: str, city: str, prayer_time: str = ""):
+        adzan_on = bool(self.config.get("adzan_enabled", True))
         if self.config.get("prayer_alert_enabled", True):
-            self._emit_hud("prayer", f"Waktu {prayer_name} ({city})", duration=6.0)
+            self._emit_hud(
+                "prayer",
+                f"Waktu {prayer_name}",
+                duration=10.0,
+                meta={"city": city, "time": prayer_time, "adzan": adzan_on},
+                detail=f"Masuk waktu {prayer_name} untuk {city}" + (f" pukul {prayer_time}." if prayer_time else "."),
+            )
+        if adzan_on:
             if self.config.get("pause_music_adzan", True) and self.media.has_media() and self.media.is_playing:
                 self.media_watcher.toggle_play_pause()
+            self._start_adzan()
+
+    def _start_adzan(self, test: bool = False) -> bool:
+        path = find_adhan_file(FAL_DIR, self.config)
+        if path:
+            try:
+                self.adhan_player.set_volume(float(self.config.get("adzan_volume", 80)))
+            except Exception:
+                pass
+            if self.adhan_player.play(path, auto_stop_after=8 if test else None):
+                return True
+        self._chime()
+        return False
+
+    def _on_adhan_finished(self):
+        # Snapshot reads the player state directly; the callback only exists so
+        # a future UI can react without polling.
+        pass
+
+    def _chime(self):
+        def run():
+            try:
+                for freq in (660, 880, 990, 880):
+                    winsound.Beep(freq, 320)
+            except Exception:
+                pass
+
+        threading.Thread(target=run, daemon=True).start()
+
+    def _on_notification(self, item: dict):
+        with self.lock:
+            self.notifications.insert(0, item)
+            self.notifications = self.notifications[:30]
+            self.notification_seq += 1
+        if not self.config.get("windows_notifications_enabled", True):
+            return
+        title = (item.get("title") or "").strip()
+        body = (item.get("body") or "").strip()
+        message = title or body or "Notifikasi baru"
+        if title and body:
+            message = f"{title} — {body}"
+        self._emit_hud(
+            "notification",
+            message,
+            duration=float(self.config.get("notification_duration", 4.0)),
+            meta={
+                "app": item.get("app", "Windows"),
+                "title": title,
+                "body": body,
+                "time": item.get("time", ""),
+                "id": item.get("id", ""),
+            },
+            detail=body,
+        )
 
     def _on_media_update(self, media: MediaInfo):
         track_key = f"{media.title}|{media.artist}"
@@ -276,7 +483,13 @@ class FALBackendState:
         if action == "notify":
             title = payload.get("title", "FAL")
             msg = payload.get("message", "")
-            self._emit_hud("info", f"{title}: {msg}" if title else msg, duration=payload.get("duration", 3.5))
+            self._emit_hud(
+                "info",
+                f"{title}: {msg}" if title else msg,
+                duration=payload.get("duration", 3.5),
+                detail=msg,
+                meta={"app": title or "FAL"},
+            )
         elif action == "awaken_eyes":
             self._emit_awaken(self.config.get("idle_anim_mode", "dojutsu"), int(payload.get("duration", 25)))
         elif action == "jarvis_state":
@@ -287,16 +500,48 @@ class FALBackendState:
                 }
 
     def _monitor_loop(self):
+        _ensure_audio_com()
         while self.running:
             try:
+                now_t = time.time()
+
                 # 1. Caps Lock
                 cur_caps = (ctypes.windll.user32.GetKeyState(0x14) & 1) != 0
                 if cur_caps != self._last_caps:
                     self._last_caps = cur_caps
                     if self.config.get("caps_hud_enabled", True):
-                        self._emit_hud("caps", f"Caps Lock {'ON' if cur_caps else 'OFF'}", is_on=cur_caps, duration=2.0)
+                        self._emit_hud(
+                            "caps",
+                            f"Caps Lock {'ON' if cur_caps else 'OFF'}",
+                            is_on=cur_caps,
+                            duration=2.0,
+                            meta={"on": cur_caps},
+                        )
 
-                # 2. Clipboard monitor
+                # 2. System volume / mute. Core Audio is slower than the 150ms
+                # loop, so sample it twice a second.
+                if now_t - self._last_vol_check >= 0.5:
+                    self._last_vol_check = now_t
+                    vol, muted = get_system_volume_state()
+                    if vol >= 0 and (vol != self._last_vol or muted != self._last_mute):
+                        self._last_vol = vol
+                        self._last_mute = muted
+                        if self.config.get("volume_hud_enabled", True):
+                            self._emit_hud(
+                                "volume",
+                                "Mute" if muted else f"Volume {vol}%",
+                                is_on=not muted,
+                                duration=1.6,
+                                meta={"percent": vol, "muted": muted},
+                            )
+
+                # 3. Foreground app. This is what shrinks the notch to the
+                # date/time pill whenever a real application window is active.
+                if now_t - self._last_fg_check >= 0.7:
+                    self._last_fg_check = now_t
+                    self._foreground = get_foreground_app_info()
+
+                # 4. Clipboard monitor
                 clip = get_clipboard_text()
                 if clip and clip.strip() and clip != self._last_clip:
                     self._last_clip = clip
@@ -307,18 +552,19 @@ class FALBackendState:
                         self.clipboard_history.insert(0, clean)
                         self.clipboard_history = self.clipboard_history[:5]
 
-                # 3. Advance lyric position smoothly while playing
+                # 5. Advance lyric position smoothly while playing
                 with self.lock:
-                    now_t = time.time()
+                    now_l = time.time()
                     if self.media.has_media() and self.media.is_playing:
-                        self.media.position_sec += (now_t - self._last_lyric_poll)
-                    self._last_lyric_poll = now_t
+                        self.media.position_sec += (now_l - self._last_lyric_poll)
+                    self._last_lyric_poll = now_l
             except Exception:
                 pass
             time.sleep(0.15)
 
     def get_snapshot(self) -> dict:
         with self.lock:
+            now_dt = datetime.now()
             bat = psutil.sensors_battery()
             bat_pct = int(bat.percent) if bat else 100
             bat_plug = bool(bat.power_plugged) if bat else True
@@ -326,7 +572,6 @@ class FALBackendState:
             next_name, next_time_str = self.prayer_manager.get_next_prayer()
             try:
                 nh, nm = [int(x) for x in next_time_str.split(":")]
-                now_dt = datetime.now()
                 cur_m = now_dt.hour * 60 + now_dt.minute
                 next_m = nh * 60 + nm
                 diff_m = (next_m - cur_m) if next_m >= cur_m else (1440 - cur_m + next_m)
@@ -343,10 +588,31 @@ class FALBackendState:
             else:
                 lp, lc, ln = "", "Putar Spotify / YouTube untuk lirik live", ""
 
+            system = {
+                "volume": self._last_vol,
+                "muted": self._last_mute,
+                "caps": bool(self._last_caps),
+                "foreground_app": self._foreground.get("name", ""),
+                "foreground_title": self._foreground.get("title", ""),
+                "is_app_focused": bool(self._foreground.get("is_app")),
+            }
+
+            seen_ids = {n.get("id") for n in self.notifications}
+            merged_notifs = list(self.notifications)
+            for item in self.notification_service.get_history():
+                if item.get("id") not in seen_ids:
+                    merged_notifs.append(item)
+                    seen_ids.add(item.get("id"))
+            merged_notifs.sort(key=lambda n: float(n.get("ts") or 0), reverse=True)
+            merged_notifs = merged_notifs[:30]
+
             return {
-                "time": datetime.now().strftime("%H:%M"),
+                "time": now_dt.strftime("%H:%M"),
+                "date_label": f"{now_dt.day:02d} {MONTHS_ID[now_dt.month - 1]}",
+                "day_label": DAYS_ID[now_dt.weekday()],
                 "battery": {"percent": bat_pct, "plugged": bat_plug},
                 "telemetry": {"cpu": int(psutil.cpu_percent()), "ram": int(psutil.virtual_memory().percent)},
+                "system": system,
                 "media": {
                     "title": self.media.title,
                     "artist": self.media.artist,
@@ -379,6 +645,12 @@ class FALBackendState:
                 "tasks": self.tasks,
                 "clipboard": self.clipboard_history,
                 "shelf": self.shelf_files,
+                "notifications": [dict(n) for n in merged_notifs],
+                "notification_access": self.notification_service.get_access(),
+                "adzan": {
+                    "playing": self.adhan_player.is_playing(),
+                    "file": os.path.basename(self.adhan_player.current_file() or find_adhan_file(FAL_DIR, self.config)),
+                },
                 "config": self.config,
                 "startup_enabled": is_startup_enabled(),
                 "hud_event": self.hud_event,
@@ -500,6 +772,49 @@ class FALBackendState:
                 vk = 0xAF if body.get("delta", 0) > 0 else 0xAE
                 ctypes.windll.user32.keybd_event(vk, 0, 0, 0)
                 ctypes.windll.user32.keybd_event(vk, 0, 2, 0)
+        elif act in ("volume_step", "volume_set", "volume_mute"):
+            if act == "volume_mute":
+                toggle_system_mute()
+            else:
+                current, _ = get_system_volume_state()
+                if current < 0:
+                    current = 50
+                if act == "volume_step":
+                    target = current + int(body.get("delta", 0))
+                else:
+                    target = int(body.get("value", current))
+                set_system_volume_percent(max(0, min(100, target)))
+            vol, muted = get_system_volume_state()
+            self._last_vol, self._last_mute = vol, muted
+            if vol >= 0 and self.config.get("volume_hud_enabled", True):
+                self._emit_hud(
+                    "volume",
+                    "Mute" if muted else f"Volume {vol}%",
+                    is_on=not muted,
+                    duration=1.6,
+                    meta={"percent": vol, "muted": muted},
+                )
+        elif act == "prayer_test":
+            self.prayer_manager.trigger_test()
+        elif act == "adzan_test":
+            self._start_adzan(test=True)
+        elif act == "adzan_stop":
+            self.adhan_player.stop()
+        elif act == "notifications_request_access":
+            self.notification_service.request_access()
+        elif act == "notifications_clear":
+            with self.lock:
+                self.notifications = []
+        elif act == "chime":
+            self._chime()
+        elif act == "hud_emit":
+            self._emit_hud(
+                str(body.get("type", "info"))[:24],
+                str(body.get("message", ""))[:200],
+                duration=float(body.get("duration", 3.0)),
+                detail=str(body.get("detail", ""))[:900],
+                meta=body.get("meta") or {},
+            )
         elif act == "awaken_anim":
             mode = body.get("mode") or self.config.get("idle_anim_mode", "dojutsu")
             dur = int(body.get("duration", 25))
@@ -508,6 +823,11 @@ class FALBackendState:
         elif act == "config_update":
             updates = body.get("updates") or {}
             self.config.update(updates)
+            if "adzan_volume" in updates:
+                try:
+                    self.adhan_player.set_volume(float(updates["adzan_volume"]))
+                except Exception:
+                    pass
             _save_json(CONFIG_PATH, self.config)
         elif act == "startup_toggle":
             set_startup_enabled(bool(body.get("enable", False)))

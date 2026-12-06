@@ -1,0 +1,15 @@
+Adhan audio bundled with FAL
+
+File: adhan.ogg
+Title: Beautiful adhan
+Author: Adam-synagda
+Source: https://commons.wikimedia.org/wiki/File:Beautiful_adhan.ogg
+License: CC0 1.0 Universal (Public Domain Dedication)
+         https://creativecommons.org/publicdomain/zero/1.0/
+Downloaded: 2026-12-06
+
+CC0 places this recording in the public domain, so it can be redistributed
+inside FAL without attribution. The credit is kept here as a courtesy.
+
+To use your own recording instead, put adzan.mp3 in the FAL folder or set
+"adzan_file" in config_fal.json. The bundled file is only a fallback.

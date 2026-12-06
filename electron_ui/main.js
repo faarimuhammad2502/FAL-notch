@@ -97,12 +97,17 @@ function createNotchWindow() {
     notchWin.showInactive();
   });
 
-  // Periodically assert top-most z-order over Windows taskbar/popups
+  // Periodically assert top-most z-order AND exact top-bezel Y position so
+  // Windows DWM or dock apps (e.g. MyDockFinder) never push the notch down.
   setInterval(() => {
     if (notchWin && !notchWin.isDestroyed() && notchWin.isVisible()) {
       notchWin.setAlwaysOnTop(true, 'screen-saver');
+      const b = notchWin.getBounds();
+      if (b.y !== notchTopOffset) {
+        notchWin.setBounds({ x: b.x, y: notchTopOffset, width: b.width, height: b.height });
+      }
     }
-  }, 1500);
+  }, 1000);
 }
 
 function startCursorPoll() {
@@ -201,33 +206,13 @@ function resolveNotchTopOffset() {
 
 function refreshNotchPlacement() {
   const next = resolveNotchTopOffset();
-  if (next === notchTopOffset) return;
   notchTopOffset = next;
   if (notchWin && !notchWin.isDestroyed()) {
     const b = notchWin.getBounds();
-    notchWin.setBounds({ x: b.x, y: notchTopOffset, width: b.width, height: b.height });
+    if (b.y !== notchTopOffset) {
+      notchWin.setBounds({ x: b.x, y: notchTopOffset, width: b.width, height: b.height });
+    }
   }
-}
-
-// Watch MyDockFinder start/stop in the background without ever blocking the UI thread.
-function watchMydockFinder() {
-  let wasRunning = findMydockFinderIni() !== null;
-  setInterval(() => {
-    execFile(
-      'tasklist',
-      ['/FI', 'IMAGENAME eq Dock_64.exe', '/NH'],
-      { timeout: 3000, windowsHide: true },
-      (error, stdout) => {
-        if (error) return;
-        const running = /Dock_64\.exe/i.test(stdout);
-        if (running === wasRunning) return;
-        wasRunning = running;
-        mydockIniPath = undefined;
-        mydockIniCheckedAt = 0;
-        refreshNotchPlacement();
-      }
-    );
-  }, 20000);
 }
 
 function getConfiguredScalePct() {
@@ -266,6 +251,7 @@ function openSettingsWindow() {
   if (settingsWin && !settingsWin.isDestroyed()) {
     settingsWin.show();
     settingsWin.focus();
+    setTimeout(refreshNotchPlacement, 50);
     return;
   }
   const scale = getConfiguredScalePct() / 100;
@@ -293,6 +279,7 @@ function openSettingsWindow() {
   settingsWin.once('ready-to-show', () => {
     settingsWin.webContents.setZoomFactor(scale);
     settingsWin.show();
+    setTimeout(refreshNotchPlacement, 50);
   });
 }
 
@@ -349,7 +336,6 @@ if (!gotLock) {
     createNotchWindow();
     startCursorPoll();
     createTrayIcon();
-    watchMydockFinder();
     screen.on('display-metrics-changed', refreshNotchPlacement);
     screen.on('display-added', refreshNotchPlacement);
     screen.on('display-removed', refreshNotchPlacement);

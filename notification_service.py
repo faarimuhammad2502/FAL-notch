@@ -7,6 +7,7 @@ Settings page can show.
 """
 
 import asyncio
+import subprocess
 import threading
 import time
 from datetime import datetime
@@ -118,6 +119,12 @@ class NotificationService:
         self.loop = None
         self.listener = None
         self.access = "unavailable" if not WINSDK_AVAILABLE else "unspecified"
+        if WINSDK_AVAILABLE:
+            try:
+                self.listener = UserNotificationListener.current
+                self.access = ACCESS_LABELS.get(int(self.listener.get_access_status()), "unspecified")
+            except Exception:
+                pass
         self._seen = set()
         self._seeded = False
         self._history = []
@@ -160,16 +167,24 @@ class NotificationService:
             self.access = "error"
 
     def request_access(self):
-        """Ask Windows again for notification access (safe to call from a request thread)."""
+        """Ask Windows again for notification access and open Windows Privacy Settings if needed."""
         if not WINSDK_AVAILABLE:
             self.access = "unavailable"
             return self.access
-        if self.loop is None or self.listener is None:
-            return self.access
-        try:
-            asyncio.run_coroutine_threadsafe(self._request_access(), self.loop)
-        except Exception:
-            pass
+        if self.loop is not None and self.listener is not None:
+            try:
+                fut = asyncio.run_coroutine_threadsafe(self._request_access(), self.loop)
+                fut.result(timeout=1.5)
+            except Exception:
+                try:
+                    self.access = ACCESS_LABELS.get(int(self.listener.get_access_status()), self.access)
+                except Exception:
+                    pass
+        if self.access != "allowed":
+            try:
+                subprocess.Popen(["explorer.exe", "ms-settings:privacy-notifications"])
+            except Exception:
+                pass
         return self.access
 
     async def _poll_loop(self):

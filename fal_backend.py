@@ -853,7 +853,9 @@ class FALBackendState:
         elif act == "adzan_stop":
             self.adhan_player.stop()
         elif act == "notifications_request_access":
-            self.notification_service.request_access()
+            status = self.notification_service.request_access()
+            msg = "Notifikasi Windows: Aktif" if status == "allowed" else "Buka Pengaturan Notifikasi Windows"
+            self._emit_hud("notification", msg, duration=3.0)
         elif act == "notifications_clear":
             with self.lock:
                 self.notifications = []

@@ -2,7 +2,7 @@ const { app, BrowserWindow, ipcMain, screen, Tray, Menu, nativeImage } = require
 const path = require('path');
 const fs = require('fs');
 const http = require('http');
-const { spawn } = require('child_process');
+const { spawn, execFile, execFileSync } = require('child_process');
 
 app.name = 'FAL';
 app.setName('FAL');
@@ -16,6 +16,7 @@ let tray = null;
 let backendProc = null;
 let notchHitbox = null;
 let cursorInsideNotch = false;
+let notchTopOffset = 0;
 
 function isBackendAlive() {
   return new Promise((resolve) => {
@@ -72,7 +73,7 @@ function createNotchWindow() {
     width: W,
     height: H,
     x: X,
-    y: 0,
+    y: notchTopOffset,
     frame: false,
     transparent: true,
     alwaysOnTop: true,
@@ -121,6 +122,134 @@ function startCursorPoll() {
   }, 70);
 }
 
+// MyDockFinder writes its config.ini as UTF-16LE; decode it correctly on every run.
+function readTextSmart(filePath) {
+  const buf = fs.readFileSync(filePath);
+  if (buf.length >= 2 && buf[0] === 0xff && buf[1] === 0xfe) {
+    return buf.toString('utf16le', 2);
+  }
+  if (buf.length >= 2 && buf[0] === 0xfe && buf[1] === 0xff) {
+    const swapped = Buffer.from(buf.subarray(2));
+    swapped.swap16();
+    return swapped.toString('utf16le');
+  }
+  const start = buf.length >= 3 && buf[0] === 0xef && buf[1] === 0xbb && buf[2] === 0xbf ? 3 : 0;
+  return buf.toString('utf8', start);
+}
+
+let mydockIniPath;
+let mydockIniCheckedAt = 0;
+
+function isMydockRunning() {
+  try {
+    const out = execFileSync(
+      'tasklist',
+      ['/FI', 'IMAGENAME eq Dock_64.exe', '/NH'],
+      { timeout: 3000, windowsHide: true }
+    ).toString();
+    return /Dock_64\.exe/i.test(out);
+  } catch {
+    return false;
+  }
+}
+
+// Only returns a path while MyDockFinder is actually running, so a machine that
+// merely has it installed (but closed) keeps the notch flush at the top.
+function findMydockFinderIni() {
+  const now = Date.now();
+  if (mydockIniPath !== undefined && now - mydockIniCheckedAt < 4000) {
+    return mydockIniPath;
+  }
+  mydockIniCheckedAt = now;
+  mydockIniPath = null;
+  if (!isMydockRunning()) return null;
+  try {
+    const exePath = execFileSync(
+      'powershell',
+      ['-NoProfile', '-Command', "(Get-Process Dock_64 -ErrorAction SilentlyContinue | Select-Object -First 1).Path"],
+      { timeout: 4000, windowsHide: true }
+    ).toString().trim();
+    if (exePath && fs.existsSync(exePath)) {
+      const ini = path.join(path.dirname(exePath), 'config.ini');
+      if (fs.existsSync(ini)) mydockIniPath = ini;
+    }
+  } catch {}
+  if (!mydockIniPath) {
+    const fallback = path.join('C:', 'Program Files (x86)', 'Steam', 'steamapps', 'common', 'MyDockFinder', 'config.ini');
+    if (fs.existsSync(fallback)) mydockIniPath = fallback;
+  }
+  return mydockIniPath;
+}
+
+// Auto: sit on MyDockFinder's island line (menu bar height + small gap), so the
+// notch never hugs the very top edge. DIP-based, so it survives scaling and
+// other laptop resolutions. Falls back to flush (0) without MyDockFinder.
+function resolveNotchTopOffset() {
+  let cfg = {};
+  try {
+    cfg = JSON.parse(fs.readFileSync(path.join(FAL_DIR, 'config_fal.json'), 'utf8'));
+  } catch {}
+  const manual = cfg.notch_top_offset;
+  if (manual !== undefined && manual !== null && manual !== '' && manual !== 'auto') {
+    const value = Number(manual);
+    if (Number.isFinite(value)) {
+      // Manual offsets are entered in physical px (as the settings slider says).
+      const electronScale = screen.getPrimaryDisplay().scaleFactor || 1;
+      return Math.max(0, Math.min(240, Math.round(Math.max(0, value) / electronScale)));
+    }
+  }
+  const iniPath = findMydockFinderIni();
+  if (!iniPath) return 0;
+  try {
+    const ini = readTextSmart(iniPath);
+    const height = /^finderheight\s*=\s*(\d+)/mi.exec(ini);
+    const offset = /^offset_y\s*=\s*(-?\d+)/mi.exec(ini);
+    const dpiMatch = /^screenDPI\s*=\s*([\d.]+)/mi.exec(ini);
+    if (height) {
+      const bar = parseInt(height[1], 10);
+      const extra = offset ? parseInt(offset[1], 10) : 0;
+      const ownDpi = dpiMatch ? parseFloat(dpiMatch[1]) : 1;
+      // MyDockFinder sizes in its own DPI units; convert to physical px, then to
+      // Electron DIP so the notch lands on the same line on any display/scale.
+      const physical = (bar + extra + 6) * (Number.isFinite(ownDpi) && ownDpi > 0 ? ownDpi : 1);
+      const electronScale = screen.getPrimaryDisplay().scaleFactor || 1;
+      return Math.max(0, Math.min(240, Math.round(physical / electronScale)));
+    }
+  } catch {}
+  return 0;
+}
+
+function refreshNotchPlacement() {
+  const next = resolveNotchTopOffset();
+  if (next === notchTopOffset) return;
+  notchTopOffset = next;
+  if (notchWin && !notchWin.isDestroyed()) {
+    const b = notchWin.getBounds();
+    notchWin.setBounds({ x: b.x, y: notchTopOffset, width: b.width, height: b.height });
+  }
+}
+
+// Watch MyDockFinder start/stop in the background without ever blocking the UI thread.
+function watchMydockFinder() {
+  let wasRunning = findMydockFinderIni() !== null;
+  setInterval(() => {
+    execFile(
+      'tasklist',
+      ['/FI', 'IMAGENAME eq Dock_64.exe', '/NH'],
+      { timeout: 3000, windowsHide: true },
+      (error, stdout) => {
+        if (error) return;
+        const running = /Dock_64\.exe/i.test(stdout);
+        if (running === wasRunning) return;
+        wasRunning = running;
+        mydockIniPath = undefined;
+        mydockIniCheckedAt = 0;
+        refreshNotchPlacement();
+      }
+    );
+  }, 20000);
+}
+
 function getConfiguredScalePct() {
   try {
     const cfgPath = path.join(FAL_DIR, 'config_fal.json');
@@ -136,11 +265,12 @@ function getConfiguredScalePct() {
 function applyScaleToWindows(pct) {
   const clamped = Math.max(75, Math.min(115, Number(pct) || 85));
   const scale = clamped / 100;
+  notchTopOffset = resolveNotchTopOffset();
   if (notchWin && !notchWin.isDestroyed()) {
     const sw = screen.getPrimaryDisplay().bounds.width;
     const nw = Math.round(720 * scale);
     const nh = Math.round(340 * scale);
-    notchWin.setBounds({ x: Math.floor((sw - nw) / 2), y: 0, width: nw, height: nh });
+    notchWin.setBounds({ x: Math.floor((sw - nw) / 2), y: notchTopOffset, width: nw, height: nh });
     notchWin.webContents.setZoomFactor(scale);
   }
   if (settingsWin && !settingsWin.isDestroyed()) {
@@ -235,9 +365,14 @@ if (!gotLock) {
 } else {
   app.whenReady().then(async () => {
     await ensureBackend();
+    notchTopOffset = resolveNotchTopOffset();
     createNotchWindow();
     startCursorPoll();
     createTrayIcon();
+    watchMydockFinder();
+    screen.on('display-metrics-changed', refreshNotchPlacement);
+    screen.on('display-added', refreshNotchPlacement);
+    screen.on('display-removed', refreshNotchPlacement);
     setTimeout(() => applyScaleToWindows(getConfiguredScalePct()), 350);
   });
 }

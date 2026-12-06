@@ -15,10 +15,11 @@
   "pause_music_adzan": true,
   "water_target_ml": 2000,
   "water_ml": 0,
-  "water_date": "2026-12-05",
+  "water_date": "2026-12-06",
   "eye_break_minutes": 20,
   "display_mode": "flush",
   "ui_scale": 85,
+  "notch_top_offset": "auto",
   "blacklist": [
     "valorant.exe"
   ],

@@ -445,6 +445,19 @@
             </div>
           </div>
 
+          <div class="card" style="flex-direction:column;align-items:stretch;gap:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div>
+                <div class="card-title">Posisi Vertikal Notch</div>
+                <div class="card-desc">Auto mengikuti pill MyDockFinder. Geser untuk override manual dalam px.</div>
+              </div>
+              <span id="topoff-label" style="font-family:'Consolas',monospace;font-weight:700;color:#38BDF8;">Auto</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <input id="topoff-slider" type="range" min="0" max="120" step="1" value="30" class="fal-slider" oninput="previewTopOffset(this.value)" onchange="setTopOffset(this.value)" />
+              <button class="seg-btn" style="flex-shrink:0;" onclick="setTopOffset('auto')">Auto</button>
+            </div>
+          </div>
           <div class="card">
             <div><div class="card-title">Hide in Fullscreen / Games</div><div class="card-desc">Sembunyikan notch otomatis saat video layar penuh atau game aktif.</div></div>
             <button class="toggle" data-tog="fullscreen_autohide" onclick="toggleCfg('fullscreen_autohide')"><div class="toggle-knob"></div></button>
@@ -666,6 +679,17 @@
         window.falAPI.applyScale(p);
       }
     }
+    function previewTopOffset(v) {
+      const el = document.getElementById('topoff-label');
+      if (el) el.textContent = `${Math.round(Number(v) || 0)} px`;
+    }
+    async function setTopOffset(v) {
+      const val = v === 'auto' ? 'auto' : Math.max(0, Math.min(240, Math.round(Number(v) || 0)));
+      await action({ action: 'config_update', updates: { notch_top_offset: val } });
+      if (window.falAPI && window.falAPI.applyScale && curState) {
+        window.falAPI.applyScale(Number(curState.config.ui_scale || 85));
+      }
+    }
     async function setPrayerCity() {
       const inp = document.getElementById('inp-prayer-city');
       const city = (inp?.value || '').trim();
@@ -705,6 +729,11 @@
       const slider = document.getElementById('scale-slider');
       if (slider) slider.value = String(sc);
       previewScale(sc);
+      const topOff = st.config.notch_top_offset;
+      const topLabel = document.getElementById('topoff-label');
+      if (topLabel) topLabel.textContent = (topOff === 'auto' || topOff === undefined || topOff === null) ? 'Auto' : `${topOff} px`;
+      const topSlider = document.getElementById('topoff-slider');
+      if (topSlider && typeof topOff === 'number') topSlider.value = String(topOff);
       if (st.prayer) {
         const tz = Number(st.prayer.tz ?? 7);
         const tzStr = `UTC${tz >= 0 ? '+' : ''}${tz}`;

@@ -67,6 +67,7 @@ DEFAULT_CONFIG = {
     "eye_break_minutes": 20,
     "display_mode": "flush",
     "ui_scale": 85,
+    "notch_top_offset": "auto",
     "blacklist": ["valorant.exe"],
 }
 
@@ -258,7 +259,9 @@ class FALBackendState:
             with self.lock:
                 self.current_lyrics = []
                 self.lyric_matches = []
-            LyricsService.fetch_synced_lyrics_async(media.title, media.artist, self._on_lyrics_loaded)
+            LyricsService.fetch_synced_lyrics_async(
+                media.title, media.artist, self._on_lyrics_loaded, media.duration_sec
+            )
         with self.lock:
             self.media = media
             self._last_lyric_poll = time.time()

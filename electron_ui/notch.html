@@ -1210,9 +1210,17 @@
       if (lastState.media?.has_media && lastState.media?.is_playing && lastState.config?.music_auto_show !== false) {
         notch.classList.remove('companion');
         notch.classList.add('media-compact');
+        const lyric = (lastState.lyrics?.curr || '').trim();
+        const lyricIsPlaceholder = !lyric
+          || lyric.startsWith('Menunggu lirik')
+          || lyric.startsWith('Lirik belum')
+          || lyric.startsWith('Putar ');
+        const fallback = lastState.media.artist
+          ? `${lastState.media.title} • ${lastState.media.artist}`
+          : lastState.media.title;
         document.getElementById('cb-icon').textContent = '♪';
-        document.getElementById('cb-text').textContent = lastState.media.artist
-          ? `${lastState.media.title} • ${lastState.media.artist}` : lastState.media.title;
+        document.getElementById('cb-text').textContent = lyricIsPlaceholder ? fallback : lyric;
+        document.getElementById('cb-text').title = fallback;
         document.getElementById('cb-eq').style.display = 'flex';
       } else {
         notch.classList.remove('media-compact');

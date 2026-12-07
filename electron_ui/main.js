@@ -136,7 +136,7 @@ function startCursorPoll() {
     cursorInsideNotch = inside;
     notchWin.setIgnoreMouseEvents(!inside, inside ? undefined : { forward: true });
     notchWin.webContents.send('cursor-inside', inside);
-  }, 70);
+  }, 32);
 }
 
 // MyDockFinder writes its config.ini as UTF-16LE; decode it correctly on every run.

@@ -260,16 +260,24 @@
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
+    #compact-bar #cb-icon {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 15px;
+      overflow: visible;
+    }
     .cb-pill {
       flex: 1;
       min-width: 0;
       height: 22px;
+      line-height: 22px;
       background: transparent;
       border: none;
       border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      display: block;
+      text-align: center;
       padding: 0 6px;
       font-size: 12.5px;
       font-weight: 600;
@@ -295,7 +303,15 @@
       width: auto;
       height: 6px;
     }
-    #fal-notch.banner-compact.hud-prayer { width: 300px; }
+    #fal-notch.banner-compact.hud-prayer { width: 320px; }
+    #fal-notch.banner-compact.hud-prayer #compact-bar { padding: 0 12px; gap: 8px; }
+    #fal-notch.banner-compact.hud-prayer .cb-pill {
+      display: block;
+      line-height: 22px;
+      justify-content: flex-start;
+      text-align: left;
+      padding: 0;
+    }
     #fal-notch.banner-compact.hud-notification { width: 360px; height: 52px; border-radius: 0 0 20px 20px; }
     #fal-notch.banner-compact.hud-notification #compact-bar {
       padding: 0 12px;
@@ -330,7 +346,8 @@
       white-space: nowrap;
       cursor: pointer;
     }
-    #fal-notch.banner-compact.hud-notification .cb-more { display: inline-flex; align-items: center; }
+    #fal-notch.banner-compact.hud-notification .cb-more,
+    #fal-notch.banner-compact.hud-prayer .cb-more { display: inline-flex; align-items: center; }
     .cb-vol {
       display: none;
       width: 58px;
@@ -354,7 +371,6 @@
     #fal-notch.banner-compact.hud-caps #cb-eq,
     #fal-notch.banner-compact.hud-caps #cb-more,
     #fal-notch.banner-compact.hud-prayer #cb-eq,
-    #fal-notch.banner-compact.hud-prayer #cb-more,
     #fal-notch.banner-compact.hud-info #cb-eq,
     #fal-notch.banner-compact.hud-info #cb-more,
     #fal-notch.banner-compact.hud-timer #cb-eq,
@@ -663,7 +679,7 @@
     .lyr-curr .sky { color: #38BDF8; }
 
     /* Music Layout Variants (Stacked / Split / Centered / Ticker) */
-    .music-tab[data-music-layout="split"] {
+    .music-tab[data-music-layout="split"].active {
       display: grid;
       grid-template-columns: 5fr 7fr;
       grid-template-rows: 1fr auto;
@@ -909,7 +925,7 @@
       <div id="compact-bar">
         <span id="cb-icon" style="color:#38BDF8; font-weight:800; font-size:12px;">♪</span>
         <div id="cb-text" class="cb-pill">Playing Music...</div>
-        <button id="cb-more" class="cb-more" title="Lihat Selengkapnya" onclick="event.stopPropagation(); openNotificationDetail()">Lihat Selengkapnya</button>
+        <button id="cb-more" class="cb-more" title="Lihat Selengkapnya" onclick="event.stopPropagation(); openHudDetail()">Lihat Selengkapnya</button>
         <div id="cb-eq" class="eq-wrap">
           <div class="eq-b"></div><div class="eq-b"></div><div class="eq-b"></div><div class="eq-b"></div>
         </div>
@@ -1142,6 +1158,7 @@
     let activeTab = 0;
     let lastState = null;
     let lastHudSeq = 0;
+    let lastHudType = 'info';
     let lastAwakenSeq = 0;
     let eventsInitialized = false;
     let bannerTimeout = null;
@@ -1162,9 +1179,10 @@
     function expandNotch() {
       clearTimeout(leaveTimer);
       if (isHovered) return;
-      // A notification banner keeps its "Lihat" button clickable instead of
-      // expanding under the cursor the moment the pointer arrives.
-      if (notch.classList.contains('banner-compact') && notch.classList.contains('hud-notification')) return;
+      // A notification or prayer banner keeps its "Lihat" button clickable
+      // instead of expanding under the cursor the moment the pointer arrives.
+      if (notch.classList.contains('banner-compact') &&
+          (notch.classList.contains('hud-notification') || notch.classList.contains('hud-prayer'))) return;
       isHovered = true;
       notch.classList.remove('companion', 'app-focus');
       notch.classList.add('expanded');
@@ -1208,8 +1226,9 @@
     }, { passive: false });
 
     document.getElementById('compact-bar').addEventListener('click', () => {
-      if (notch.classList.contains('banner-compact') && notch.classList.contains('hud-notification')) {
-        openNotificationDetail();
+      if (!notch.classList.contains('banner-compact')) return;
+      if (notch.classList.contains('hud-notification') || notch.classList.contains('hud-prayer')) {
+        openHudDetail();
       }
     });
 
@@ -1486,6 +1505,7 @@
     function showHud(hud) {
       clearTimeout(bannerTimeout);
       clearBannerClasses();
+      lastHudType = hud.type || 'info';
       notch.classList.remove('companion', 'media-compact', 'app-focus');
       notch.classList.add('banner-compact', `hud-${hud.type || 'info'}`);
       const type = hud.type || 'info';
@@ -1523,6 +1543,21 @@
       switchTab(0);
       switchSubMode('notif');
       publishHitbox();
+    }
+
+    function openHudDetail() {
+      if (lastHudType === 'prayer') {
+        clearTimeout(bannerTimeout);
+        clearBannerClasses();
+        isHovered = true;
+        notch.classList.remove('media-compact', 'companion', 'app-focus');
+        notch.classList.add('expanded');
+        window.falAPI.setIgnoreMouse(false);
+        switchTab(1);
+        publishHitbox();
+        return;
+      }
+      openNotificationDetail();
     }
 
     let lastNotifSig = '';

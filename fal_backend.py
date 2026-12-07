@@ -436,7 +436,7 @@ class FALBackendState:
         if self.config.get("prayer_alert_enabled", True):
             self._emit_hud(
                 "prayer",
-                f"Waktu {prayer_name}",
+                f"Waktu {prayer_name} · {city}",
                 duration=10.0,
                 meta={"city": city, "time": prayer_time, "adzan": adzan_on},
                 detail=f"Masuk waktu {prayer_name} untuk {city}" + (f" pukul {prayer_time}." if prayer_time else "."),
